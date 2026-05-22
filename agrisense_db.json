@@ -1,0 +1,30 @@
+{
+  "users": [
+    {
+      "id": "admin-414590d0-6048-48be-a2e5-ffc790993f58",
+      "firstName": "Shalini",
+      "lastName": "Dakshinamoorthy",
+      "email": "shaluma.dp@gmail.com",
+      "phone": "+917695882845",
+      "location": "Ambattur, Chennai, Tamil Nadu",
+      "role": "admin",
+      "status": "Active",
+      "passwordHash": "510b69a7c9ce38337573fbd316ff09b660e04a372591570fa5b170968355a595",
+      "joined": "2026-05-02"
+    },
+    {
+      "id": "916b2655-5693-403a-a575-be4b3d047186",
+      "firstName": "Prasanth",
+      "lastName": "L",
+      "email": "prasanthfamily2006@gmail.com",
+      "phone": "+916380875671",
+      "location": "putlur, thiruvallur, tamil nadu",
+      "role": "user",
+      "status": "Active",
+      "passwordHash": "8be1d1f5a19d4fcac1073586d152fbdb015cbdb648064bcbb037433a1b1d5d6e",
+      "joined": "2026-05-02"
+    }
+  ],
+  "predictions": [],
+  "reports": []
+}

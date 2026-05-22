@@ -1,0 +1,4420 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriSense Pro — AI Crop Intelligence Platform</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    :root {
+      --green-50: #f0fdf4;
+      --green-100: #dcfce7;
+      --green-200: #bbf7d0;
+      --green-400: #4ade80;
+      --green-500: #22c55e;
+      --green-600: #16a34a;
+      --green-700: #15803d;
+      --green-800: #166534;
+      --green-900: #14532d;
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-400: #fbbf24;
+      --amber-500: #f59e0b;
+      --amber-600: #d97706;
+      --amber-800: #92400e;
+      --blue-50: #eff6ff;
+      --blue-100: #dbeafe;
+      --blue-400: #60a5fa;
+      --blue-500: #3b82f6;
+      --blue-600: #2563eb;
+      --blue-800: #1e40af;
+      --red-50: #fef2f2;
+      --red-400: #f87171;
+      --red-500: #ef4444;
+      --red-600: #dc2626;
+      --purple-50: #faf5ff;
+      --purple-500: #a855f7;
+      --purple-600: #9333ea;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --sidebar-w: 240px;
+      --font: 'DM Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --radius-xs: 6px;
+      --shadow: 0 1px 3px rgba(0, 0, 0, .08), 0 1px 2px rgba(0, 0, 0, .06);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, .08), 0 2px 4px -1px rgba(0, 0, 0, .06);
+      --primary: #16a34a;
+      --primary-light: #22c55e;
+      --primary-dark: #15803d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: var(--font);
+      background: #f8faf8;
+      color: var(--gray-800);
+      min-height: 100vh;
+      display: flex;
+      font-size: 14px;
+      line-height: 1.6
+    }
+
+    /* ─── AUTH SCREEN ─── */
+    #authScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f4c2a 0%, #166534 40%, #15803d 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      min-height: 100vh
+    }
+
+    #authScreen.hidden {
+      display: none
+    }
+
+    .auth-bg-pattern {
+      position: absolute;
+      inset: 0;
+      opacity: .06;
+      background-image: radial-gradient(circle, #fff 1px, transparent 1px);
+      background-size: 30px 30px
+    }
+
+    .auth-panel {
+      background: #fff;
+      border-radius: 20px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, .25)
+    }
+
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+      justify-content: center
+    }
+
+    .auth-logo-icon {
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--green-600), var(--green-400));
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .auth-logo-icon svg {
+      width: 26px;
+      height: 26px;
+      fill: #fff
+    }
+
+    .auth-logo-text .name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: var(--gray-900)
+    }
+
+    .auth-logo-text .tag {
+      font-size: 11px;
+      color: var(--gray-400);
+      letter-spacing: .5px;
+      text-transform: uppercase
+    }
+
+    .auth-tabs {
+      display: flex;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      margin-bottom: 28px;
+      gap: 3px
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--gray-500);
+      transition: all .15s
+    }
+
+    .auth-tab.active {
+      background: var(--green-600);
+      color: #fff
+    }
+
+    .auth-form {
+      display: none
+    }
+
+    .auth-form.active {
+      display: block
+    }
+
+    .auth-form h2 {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--gray-900);
+      margin-bottom: 6px
+    }
+
+    .auth-form p {
+      font-size: 13px;
+      color: var(--gray-500);
+      margin-bottom: 24px
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px
+    }
+
+    .form-group {
+      margin-bottom: 16px
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gray-600);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: .4px
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-xs);
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--gray-800);
+      background: #fff;
+      transition: all .15s;
+      outline: none
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--green-500);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, .1)
+    }
+
+    .form-group input::placeholder {
+      color: var(--gray-400)
+    }
+
+    .auth-btn {
+      width: 100%;
+      padding: 11px;
+      background: var(--green-600);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-xs);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .15s;
+      margin-top: 4px
+    }
+
+    .auth-btn:hover {
+      background: var(--green-700)
+    }
+
+    .auth-error {
+      background: var(--red-50);
+      border: 1px solid #fca5a5;
+      color: var(--red-600);
+      padding: 10px 12px;
+      border-radius: var(--radius-xs);
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none
+    }
+
+    .auth-switch {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--gray-500)
+    }
+
+    .auth-switch a {
+      color: var(--green-600);
+      cursor: pointer;
+      font-weight: 500
+    }
+
+    .admin-hint {
+      background: var(--amber-50);
+      border: 1px solid var(--amber-200);
+      border-radius: var(--radius-xs);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--amber-800);
+      margin-bottom: 16px;
+      text-align: center
+    }
+
+    /* ─── SIDEBAR ─── */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-height: 100vh;
+      background: #fff;
+      border-right: 1px solid var(--gray-200);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100
+    }
+
+    .sidebar-logo {
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid var(--gray-100);
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--green-600), var(--green-400));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0
+    }
+
+    .logo-icon svg {
+      width: 20px;
+      height: 20px;
+      fill: #fff
+    }
+
+    .logo-text .name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 16px;
+      color: var(--gray-900);
+      line-height: 1.2
+    }
+
+    .logo-text .tag {
+      font-size: 10px;
+      color: var(--gray-400);
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      font-weight: 500
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 12px 0;
+      overflow-y: auto
+    }
+
+    .nav-section {
+      padding: 8px 16px 4px;
+      font-size: 10px;
+      color: var(--gray-400);
+      letter-spacing: .8px;
+      text-transform: uppercase;
+      font-weight: 500
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 16px;
+      cursor: pointer;
+      border-radius: 0;
+      color: var(--gray-600);
+      font-size: 13.5px;
+      font-weight: 400;
+      transition: all .15s;
+      border-left: 3px solid transparent;
+      position: relative
+    }
+
+    .nav-item:hover {
+      background: var(--gray-50);
+      color: var(--gray-800)
+    }
+
+    .nav-item.active {
+      background: var(--green-50);
+      color: var(--green-700);
+      border-left-color: var(--green-500);
+      font-weight: 500
+    }
+
+    .nav-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: .7
+    }
+
+    .nav-item.active svg {
+      opacity: 1
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--green-100);
+      color: var(--green-700);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 10px
+    }
+
+    .nav-item.admin-only {
+      display: none
+    }
+
+    .nav-item.admin-only.show {
+      display: flex
+    }
+
+    .sidebar-user {
+      padding: 16px;
+      border-top: 1px solid var(--gray-100)
+    }
+
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      background: var(--gray-50)
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-500), var(--green-700));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0
+    }
+
+    .user-info .uname {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-800)
+    }
+
+    .user-info .urole {
+      font-size: 11px;
+      color: var(--gray-400)
+    }
+
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+      color: var(--red-500);
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 8px;
+      transition: all .15s
+    }
+
+    .logout-btn:hover {
+      background: var(--red-50)
+    }
+
+    .topbar-signout {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border: 1.5px solid #fca5a5;
+      border-radius: var(--radius-xs);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--red-500);
+      cursor: pointer;
+      transition: all .15s;
+      font-family: var(--font)
+    }
+
+    .topbar-signout:hover {
+      background: var(--red-50);
+      border-color: var(--red-400);
+      color: var(--red-600)
+    }
+
+    .topbar-weather-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 20px;
+      background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--blue-700);
+      cursor: pointer;
+      transition: all .15s
+    }
+
+    .topbar-weather-pill:hover {
+      background: var(--blue-100)
+    }
+
+    .weather-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--blue-500);
+      animation: pulse-dot 2s infinite
+    }
+
+    @keyframes pulse-dot {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1)
+      }
+
+      50% {
+        opacity: .6;
+        transform: scale(.85)
+      }
+    }
+
+    /* ─── MAIN ─── */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column
+    }
+
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--gray-200);
+      padding: 0 28px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50
+    }
+
+    .topbar-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--gray-900);
+      font-family: 'DM Serif Display', serif
+    }
+
+    .topbar-sub {
+      font-size: 12px;
+      color: var(--gray-400);
+      margin-top: 1px
+    }
+
+    .topbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px
+    }
+
+    .topbar-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-xs);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-600);
+      cursor: pointer;
+      transition: all .15s;
+      font-family: var(--font)
+    }
+
+    .topbar-btn:hover {
+      background: var(--gray-50);
+      color: var(--gray-800)
+    }
+
+    .btn-primary {
+      background: var(--green-600);
+      border-color: var(--green-600);
+      color: #fff;
+      padding: 7px 16px;
+      border-radius: var(--radius-xs);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font);
+      border: none;
+      transition: all .15s
+    }
+
+    .btn-primary:hover {
+      background: var(--green-700)
+    }
+
+    .btn-primary:disabled {
+      background: var(--gray-300);
+      cursor: not-allowed
+    }
+
+    .btn-danger {
+      background: var(--red-500);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: var(--radius-xs);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      font-family: var(--font);
+      transition: all .15s
+    }
+
+    .btn-danger:hover {
+      background: var(--red-600)
+    }
+
+    .content {
+      padding: 28px;
+      flex: 1
+    }
+
+    /* ─── PAGES ─── */
+    .page {
+      display: none
+    }
+
+    .page.active {
+      display: block
+    }
+
+    /* ─── STAT CARDS ─── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px
+    }
+
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 20px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .stat-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      opacity: .07;
+      transform: translate(20px, -20px)
+    }
+
+    .stat-card.green::after {
+      background: var(--green-500)
+    }
+
+    .stat-card.amber::after {
+      background: var(--amber-500)
+    }
+
+    .stat-card.blue::after {
+      background: var(--blue-500)
+    }
+
+    .stat-card.red::after {
+      background: var(--red-500)
+    }
+
+    .stat-card.purple::after {
+      background: var(--purple-500)
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      color: var(--gray-400);
+      font-weight: 500;
+      margin-bottom: 8px
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--gray-900);
+      line-height: 1;
+      margin-bottom: 6px;
+      font-family: 'DM Serif Display', serif
+    }
+
+    .stat-trend {
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 4px
+    }
+
+    .trend-up {
+      color: var(--green-600)
+    }
+
+    .trend-down {
+      color: var(--red-500)
+    }
+
+    .stat-icon {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center
+    }
+
+    .stat-icon.green {
+      background: var(--green-50)
+    }
+
+    .stat-icon.amber {
+      background: var(--amber-50)
+    }
+
+    .stat-icon.blue {
+      background: var(--blue-50)
+    }
+
+    .stat-icon.purple {
+      background: var(--purple-50)
+    }
+
+    .stat-icon svg {
+      width: 18px;
+      height: 18px
+    }
+
+    .stat-icon.green svg {
+      color: var(--green-600)
+    }
+
+    .stat-icon.amber svg {
+      color: var(--amber-600)
+    }
+
+    .stat-icon.blue svg {
+      color: var(--blue-600)
+    }
+
+    .stat-icon.purple svg {
+      color: var(--purple-600)
+    }
+
+    /* ─── CARDS ─── */
+    .card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 24px
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray-800)
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--gray-400);
+      margin-top: 2px
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px
+    }
+
+    /* ─── WEATHER CARD ─── */
+    .weather-widget {
+      background: linear-gradient(135deg, #1e40af, #3b82f6);
+      border-radius: var(--radius);
+      padding: 20px;
+      color: #fff;
+      position: relative;
+      overflow: hidden
+    }
+
+    .weather-widget::after {
+      content: '';
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 120px;
+      height: 120px;
+      background: rgba(255, 255, 255, .08);
+      border-radius: 50%
+    }
+
+    .weather-location {
+      font-size: 13px;
+      opacity: .8;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 5px
+    }
+
+    .weather-temp {
+      font-size: 36px;
+      font-weight: 700;
+      font-family: 'DM Serif Display', serif;
+      margin-bottom: 4px
+    }
+
+    .weather-desc {
+      font-size: 13px;
+      opacity: .9;
+      margin-bottom: 16px
+    }
+
+    .weather-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px
+    }
+
+    .weather-stat {
+      background: rgba(255, 255, 255, .12);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center
+    }
+
+    .weather-stat-val {
+      font-size: 15px;
+      font-weight: 600
+    }
+
+    .weather-stat-label {
+      font-size: 10px;
+      opacity: .75;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+      margin-top: 2px
+    }
+
+    .weather-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 120px;
+      opacity: .7;
+      font-size: 13px
+    }
+
+    .weather-error {
+      opacity: .8;
+      font-size: 13px;
+      text-align: center;
+      padding: 16px
+    }
+
+    /* ─── TABLES ─── */
+    .table-wrap {
+      overflow-x: auto
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px
+    }
+
+    th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--gray-400);
+      border-bottom: 1px solid var(--gray-200);
+      background: var(--gray-50)
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--gray-100);
+      color: var(--gray-700);
+      vertical-align: middle
+    }
+
+    tr:hover td {
+      background: var(--gray-50)
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: capitalize
+    }
+
+    .badge-green {
+      background: var(--green-100);
+      color: var(--green-700)
+    }
+
+    .badge-amber {
+      background: var(--amber-100);
+      color: var(--amber-800)
+    }
+
+    .badge-red {
+      background: var(--red-50);
+      color: var(--red-600)
+    }
+
+    .badge-blue {
+      background: var(--blue-100);
+      color: var(--blue-800)
+    }
+
+    .badge-purple {
+      background: var(--purple-50);
+      color: var(--purple-600)
+    }
+
+    /* ─── FORMS ─── */
+    .form-group {
+      margin-bottom: 16px
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gray-600);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: .4px
+    }
+
+    input[type=text],
+    input[type=email],
+    input[type=number],
+    input[type=tel],
+    input[type=password],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius-xs);
+      font-family: var(--font);
+      font-size: 13px;
+      color: var(--gray-800);
+      background: #fff;
+      transition: all .15s;
+      outline: none
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--green-500);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, .1)
+    }
+
+    /* ─── SLIDERS ─── */
+    .param-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px
+    }
+
+    .param-item {
+      background: var(--gray-50);
+      border-radius: var(--radius-sm);
+      padding: 14px
+    }
+
+    .param-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px
+    }
+
+    .param-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gray-600)
+    }
+
+    .param-val {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--green-700);
+      font-family: var(--font-mono)
+    }
+
+    input[type=range] {
+      width: 100%;
+      height: 4px;
+      appearance: none;
+      background: var(--gray-200);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--green-600);
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .2)
+    }
+
+    /* ─── RESULT ─── */
+    .result-box {
+      border: 2px solid var(--green-200);
+      border-radius: var(--radius);
+      background: var(--green-50);
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 16px
+    }
+
+    .result-crop {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--green-800);
+      font-family: 'DM Serif Display', serif
+    }
+
+    .result-meta {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 8px;
+      flex-wrap: wrap
+    }
+
+    .prob-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px
+    }
+
+    .prob-name {
+      width: 90px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gray-600);
+      text-align: right
+    }
+
+    .prob-track {
+      flex: 1;
+      height: 8px;
+      background: var(--gray-200);
+      border-radius: 4px;
+      overflow: hidden
+    }
+
+    .prob-fill {
+      height: 100%;
+      background: var(--green-500);
+      border-radius: 4px;
+      transition: width .5s ease
+    }
+
+    .prob-pct {
+      width: 40px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray-700);
+      font-family: var(--font-mono)
+    }
+
+    .ai-bubble {
+      display: flex;
+      gap: 12px;
+      background: var(--gray-50);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      border: 1px solid var(--gray-200)
+    }
+
+    .ai-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+      margin-top: 2px
+    }
+
+    .ai-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--green-700);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 4px
+    }
+
+    .ai-text {
+      font-size: 13px;
+      color: var(--gray-700);
+      line-height: 1.6
+    }
+
+    /* ─── CHARTS ─── */
+    .chart-container {
+      position: relative;
+      width: 100%;
+      padding-bottom: 4px
+    }
+
+    /* ─── MODAL ─── */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .45);
+      z-index: 500;
+      align-items: center;
+      justify-content: center
+    }
+
+    .modal.show {
+      display: flex
+    }
+
+    .modal-box {
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 28px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, .2)
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--gray-900);
+      margin-bottom: 4px;
+      font-family: 'DM Serif Display', serif
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--gray-400);
+      margin-bottom: 20px
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 20px
+    }
+
+    /* ─── LOADING ─── */
+    #loadingOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, .75);
+      z-index: 9000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    #loadingOverlay.show {
+      display: flex
+    }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid var(--gray-200);
+      border-top-color: var(--green-500);
+      border-radius: 50%;
+      animation: spin .7s linear infinite
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    /* ─── NOTIFICATION ─── */
+    #notif {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: var(--gray-900);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 9999;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: all .3s;
+      pointer-events: none
+    }
+
+    #notif.show {
+      opacity: 1;
+      transform: translateY(0)
+    }
+
+    #notif.success {
+      background: var(--green-700)
+    }
+
+    #notif.error {
+      background: var(--red-600)
+    }
+
+    /* ─── ANALYTICS TABS ─── */
+    .tab-nav {
+      display: flex;
+      border-bottom: 1px solid var(--gray-200);
+      margin-bottom: 20px;
+      gap: 0
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-500);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all .15s
+    }
+
+    .tab-btn.active {
+      color: var(--green-700);
+      border-bottom-color: var(--green-500)
+    }
+
+    .tab-pane {
+      display: none
+    }
+
+    .tab-pane.active {
+      display: block
+    }
+
+    .section-sep {
+      border: none;
+      border-top: 1px solid var(--gray-200);
+      margin: 20px 0
+    }
+
+    .empty {
+      font-size: 13px;
+      color: var(--gray-400);
+      font-style: italic;
+      padding: 20px;
+      text-align: center
+    }
+
+    /* ─── ADMIN BADGE ─── */
+    .admin-badge {
+      background: linear-gradient(135deg, var(--amber-500), var(--amber-600));
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      letter-spacing: .4px;
+      text-transform: uppercase
+    }
+
+    /* ─── ROLE BADGE ─── */
+    .role-admin {
+      background: var(--amber-100);
+      color: var(--amber-800)
+    }
+
+    .role-user {
+      background: var(--blue-100);
+      color: var(--blue-800)
+    }
+
+    /* ─── LOCATION ─── */
+    .location-search {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start
+    }
+
+    .location-search input {
+      flex: 1
+    }
+
+    /* ─── PROFILE PHOTO ─── */
+    .profile-photo-area {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 24px
+    }
+
+    .profile-photo {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green-500), var(--green-700));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      flex-shrink: 0
+    }
+
+    .profile-photo-info .name {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--gray-900);
+      font-family: 'DM Serif Display', serif
+    }
+
+    .profile-photo-info .email {
+      font-size: 13px;
+      color: var(--gray-400)
+    }
+
+    /* ─── REPORT ─── */
+    .report-card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px
+    }
+
+    .report-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px
+    }
+
+    .report-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray-800)
+    }
+
+    .report-date {
+      font-size: 12px;
+      color: var(--gray-400)
+    }
+
+    .report-preview {
+      font-size: 13px;
+      color: var(--gray-600);
+      line-height: 1.6
+    }
+
+    /* ─── SEARCH ─── */
+    .search-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px
+    }
+
+    .search-row input {
+      flex: 1;
+      max-width: 300px
+    }
+
+    /* ─── TOGGLE ─── */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--gray-100)
+    }
+
+    .toggle-row:last-child {
+      border-bottom: none
+    }
+
+    .toggle-info .toggle-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--gray-700)
+    }
+
+    .toggle-info .toggle-hint {
+      font-size: 12px;
+      color: var(--gray-400)
+    }
+
+    input[type=checkbox] {
+      width: 38px;
+      height: 22px;
+      appearance: none;
+      background: var(--gray-200);
+      border-radius: 11px;
+      cursor: pointer;
+      position: relative;
+      transition: all .2s;
+      flex-shrink: 0
+    }
+
+    input[type=checkbox]:checked {
+      background: var(--green-500)
+    }
+
+    input[type=checkbox]::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      transition: all .2s;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, .2)
+    }
+
+    input[type=checkbox]:checked::after {
+      left: 19px
+    }
+
+    /* ─── WEATHER AUTO-FILL ─── */
+    .weather-autofill-btn {
+      background: var(--blue-50);
+      border: 1px dashed var(--blue-300);
+      color: var(--blue-700);
+      padding: 8px 14px;
+      border-radius: var(--radius-xs);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all .15s;
+      font-family: var(--font)
+    }
+
+    .weather-autofill-btn:hover {
+      background: var(--blue-100)
+    }
+
+    /* ─── ADMIN SETUP SCREEN ─── */
+    #adminSetupScreen {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f4c2a 0%, #166534 40%, #15803d 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000
+    }
+
+    #adminSetupScreen.hidden {
+      display: none
+    }
+
+    .setup-panel {
+      background: #fff;
+      border-radius: 20px;
+      padding: 48px 40px;
+      width: 100%;
+      max-width: 460px;
+      position: relative;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, .3)
+    }
+
+    .setup-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--amber-50);
+      border: 1px solid var(--amber-200);
+      color: var(--amber-800);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 20px
+    }
+
+    .setup-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: var(--gray-900);
+      margin-bottom: 6px
+    }
+
+    .setup-sub {
+      font-size: 13px;
+      color: var(--gray-500);
+      margin-bottom: 24px;
+      line-height: 1.5
+    }
+
+    .setup-notice {
+      background: var(--blue-50);
+      border: 1px solid var(--blue-100);
+      border-radius: var(--radius-xs);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--blue-700);
+      margin-bottom: 20px;
+      line-height: 1.6
+    }
+
+    .pw-strength {
+      height: 3px;
+      border-radius: 2px;
+      margin-top: 5px;
+      transition: all .3s;
+      background: var(--gray-200)
+    }
+
+    .pw-strength.weak {
+      background: var(--red-400);
+      width: 33%
+    }
+
+    .pw-strength.fair {
+      background: var(--amber-400);
+      width: 66%
+    }
+
+    .pw-strength.strong {
+      background: var(--green-500);
+      width: 100%
+    }
+
+    .pw-hint {
+      font-size: 11px;
+      color: var(--gray-400);
+      margin-top: 3px
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════════════════════════════════ ADMIN SETUP (FIRST RUN ONLY) ══════════════════════════════════════ -->
+  <div id="adminSetupScreen" class="hidden">
+    <div class="setup-panel">
+      <div class="auth-logo" style="justify-content:flex-start;margin-bottom:20px">
+        <div class="auth-logo-icon"><svg viewBox="0 0 24 24">
+            <path d="M17 8C8 10 5.9 16.17 3.82 20.83L5.71 21l1-2.3A4.49 4.49 0 0 0 8 19c8-1 9-16 9-16z" />
+          </svg></div>
+        <div class="auth-logo-text">
+          <div class="name">AgriSense Pro</div>
+          <div class="tag">First-Time Setup</div>
+        </div>
+      </div>
+      <div class="setup-badge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+        </svg>
+        One-time Admin Setup
+      </div>
+      <div class="setup-title">Create your Admin account</div>
+      <div class="setup-sub">This is shown only once. Set up your administrator credentials — they will be saved
+        permanently and cannot be recovered if forgotten.</div>
+      <div class="setup-notice">
+        🔒 Your credentials are stored securely in this browser. After setup, this screen will never appear again. Use a
+        strong password you will remember.
+      </div>
+      <div id="setupError" class="auth-error"></div>
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" id="setup-firstName"
+            placeholder="First name" autocomplete="off" /></div>
+        <div class="form-group"><label>Last Name</label><input type="text" id="setup-lastName" placeholder="Last name"
+            autocomplete="off" /></div>
+      </div>
+      <div class="form-group"><label>Admin Email</label><input type="email" id="setup-email"
+          placeholder="your@email.com" autocomplete="off" /></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" id="setup-phone"
+          placeholder="+91 98765 43210" /></div>
+      <div class="form-group"><label>Location</label><input type="text" id="setup-location" placeholder="City, State" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="setup-password" placeholder="Min 8 characters" oninput="checkPwStrength(this.value)"
+          autocomplete="new-password" />
+        <div class="pw-strength" id="pwStrengthBar"></div>
+        <div class="pw-hint" id="pwStrengthHint">Enter a password</div>
+      </div>
+      <div class="form-group"><label>Confirm Password</label><input type="password" id="setup-confirm"
+          placeholder="Re-enter password" autocomplete="new-password" /></div>
+      <button class="auth-btn" onclick="doAdminSetup()">
+        Create Admin Account &amp; Launch App
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════ AUTH SCREEN ══════════════════════════════════════ -->
+  <div id="authScreen">
+    <div class="auth-bg-pattern"></div>
+    <div class="auth-panel">
+      <div class="auth-logo">
+        <div class="auth-logo-icon"><svg viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z" />
+            <path
+              d="M7 3.34V5.5c3.57-.75 7.43.45 9.99 3.01A9.98 9.98 0 0 1 20 16c0-4.42-2.87-8.17-6.84-9.48L13 4l-6-.66z"
+              style="fill:rgba(255,255,255,.5)" />
+          </svg></div>
+        <div class="auth-logo-text">
+          <div class="name">AgriSense Pro</div>
+          <div class="tag">AI Crop Intelligence</div>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="switchAuthTab('login')">Sign In</div>
+        <div class="auth-tab" onclick="switchAuthTab('register')">Register</div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div class="auth-form active" id="loginForm">
+        <h2>Welcome back</h2>
+        <p>Sign in to your AgriSense account</p>
+        <div id="loginError" class="auth-error"></div>
+        <div class="form-group"><label>Email Address</label><input type="email" id="loginEmail"
+            placeholder="you@example.com" autocomplete="email" /></div>
+        <div class="form-group"><label>Password</label><input type="password" id="loginPassword"
+            placeholder="Your password" autocomplete="current-password" /></div>
+        <button class="auth-btn" onclick="doLogin()">Sign In</button>
+        <div class="auth-switch">Don't have an account? <a onclick="switchAuthTab('register')">Create one</a></div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div class="auth-form" id="registerForm">
+        <h2>Create account</h2>
+        <p>Join AgriSense Pro to get crop recommendations</p>
+        <div id="registerError" class="auth-error"></div>
+        <div class="form-row">
+          <div class="form-group"><label>First Name</label><input type="text" id="r-firstName"
+              placeholder="First name" /></div>
+          <div class="form-group"><label>Last Name</label><input type="text" id="r-lastName" placeholder="Last name" />
+          </div>
+        </div>
+        <div class="form-group"><label>Gmail Address</label><input type="email" id="r-email"
+            placeholder="yourname@gmail.com" /></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" id="r-phone"
+            placeholder="+91 98765 43210" /></div>
+        <div class="form-group">
+          <label>Location (City / Village)</label>
+          <div class="location-search">
+            <input type="text" id="r-location" placeholder="e.g. Coimbatore, Tamil Nadu" />
+            <button class="weather-autofill-btn" onclick="detectLocation()" title="Auto-detect location">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="3" />
+                <path
+                  d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
+              </svg>
+              Detect
+            </button>
+          </div>
+        </div>
+        <div class="form-group"><label>Password</label><input type="password" id="r-password"
+            placeholder="Min 6 characters" /></div>
+        <button class="auth-btn" onclick="doRegister()">Create Account</button>
+        <div class="auth-switch">Already have an account? <a onclick="switchAuthTab('login')">Sign in</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════ APP ══════════════════════════════════════ -->
+  <div id="appRoot" style="display:none;width:100%">
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon"><svg viewBox="0 0 24 24">
+            <path d="M17 8C8 10 5.9 16.17 3.82 20.83L5.71 21l1-2.3A4.49 4.49 0 0 0 8 19c8-1 9-16 9-16z" />
+          </svg></div>
+        <div class="logo-text">
+          <div class="name">AgriSense</div>
+          <div class="tag">Pro Platform</div>
+        </div>
+      </div>
+      <div class="sidebar-nav">
+        <div class="nav-section">Overview</div>
+        <div class="nav-item active" onclick="navigate('dashboard')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+          </svg>Dashboard
+        </div>
+        <div class="nav-item" onclick="navigate('predict')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a10 10 0 1 0 10 10" />
+            <path d="M12 6v6l4 2" />
+          </svg>Crop Predictor
+        </div>
+        <div class="nav-item" onclick="navigate('weather')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+          </svg>Weather
+        </div>
+        <div class="nav-item" onclick="navigate('analytics')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>Analytics
+        </div>
+        <div class="nav-section" style="margin-top:8px">AI Tools</div>
+        <div class="nav-item" onclick="navigate('soil')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6l9 4 9-4M3 12l9 4 9-4M3 18l9 4 9-4"/></svg>Soil Analysis
+        </div>
+        <div class="nav-item" onclick="navigate('disease')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>Disease Detection
+        </div>
+        <div class="nav-item" onclick="navigate('irrigation')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>Smart Irrigation
+        </div>
+        <div class="nav-item" onclick="navigate('yield')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Yield Predictor
+        </div>
+        <div class="nav-item" onclick="navigate('datasources')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>Data Sources
+        </div>
+        <div class="nav-section" style="margin-top:8px">My Account</div>
+        <div class="nav-item" onclick="navigate('history')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 8v4l3 3" />
+            <circle cx="12" cy="12" r="10" />
+          </svg>My Predictions
+          <span class="nav-badge" id="histCount">0</span>
+        </div>
+        <div class="nav-item" onclick="navigate('profile')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>My Profile
+        </div>
+        <div class="nav-section admin-only" id="adminNavSection" style="margin-top:8px">Admin Panel</div>
+        <div class="nav-item admin-only" id="adminUsersNav" onclick="navigate('admin-users')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+          </svg>User Management
+          <span class="nav-badge" id="userCount">0</span>
+        </div>
+        <div class="nav-item admin-only" id="adminReportsNav" onclick="navigate('admin-reports')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="16" y1="13" x2="8" y2="13" />
+            <line x1="16" y1="17" x2="8" y2="17" />
+            <polyline points="10 9 9 9 8 9" />
+          </svg>Reports
+        </div>
+        <div class="nav-item admin-only" id="adminPredHistNav" onclick="navigate('admin-history')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>All Predictions
+          <span class="nav-badge" id="allPredCount">0</span>
+        </div>
+        <div class="nav-item admin-only" id="adminSettingsNav" onclick="navigate('admin-settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>Platform Settings
+        </div>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-card">
+          <div class="user-avatar" id="sidebarAvatar">A</div>
+          <div class="user-info">
+            <div class="uname" id="sidebarName">Loading...</div>
+            <div class="urole" id="sidebarRole">User</div>
+          </div>
+        </div>
+        <div class="logout-btn" onclick="doLogout()" id="sidebarLogoutBtn" title="Sign out of AgriSense Pro">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          Sign Out
+        </div>
+      </div>
+    </nav>
+
+    <div class="main">
+      <div class="topbar">
+        <div>
+          <div class="topbar-title" id="topbarTitle">Dashboard</div>
+          <div class="topbar-sub" id="topbarSub">Welcome to AgriSense Pro</div>
+        </div>
+        <div class="topbar-right">
+          <div class="topbar-weather-pill" onclick="navigate('weather')" id="topbarWeatherPill" style="display:none">
+            <div class="weather-dot"></div>
+            <span id="topbarWeatherText">Live weather</span>
+          </div>
+          <button class="topbar-btn" onclick="navigate('predict')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="16" />
+              <line x1="8" y1="12" x2="16" y2="12" />
+            </svg>New Prediction
+          </button>
+          <button class="topbar-signout" onclick="doLogout()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            Sign Out
+          </button>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- ══ DASHBOARD ══ -->
+        <div class="page active" id="page-dashboard">
+          <div class="stats-grid">
+            <div class="stat-card green">
+              <div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2a10 10 0 1 0 10 10" />
+                  <path d="M12 6v6l4 2" />
+                </svg></div>
+              <div class="stat-label">My Predictions</div>
+              <div class="stat-value" id="d-mypreds">0</div>
+              <div class="stat-trend trend-up">Total recommendations</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+                </svg></div>
+              <div class="stat-label">Weather Humidity</div>
+              <div class="stat-value" id="d-humidity">—</div>
+              <div class="stat-trend" style="color:var(--gray-400)">Live from your location</div>
+            </div>
+            <div class="stat-card amber">
+              <div class="stat-icon amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="5" />
+                  <line x1="12" y1="1" x2="12" y2="3" />
+                  <line x1="12" y1="21" x2="12" y2="23" />
+                  <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                  <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                  <line x1="1" y1="12" x2="3" y2="12" />
+                  <line x1="21" y1="12" x2="23" y2="12" />
+                  <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                  <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                </svg></div>
+              <div class="stat-label">Temperature</div>
+              <div class="stat-value" id="d-temp">—</div>
+              <div class="stat-trend" style="color:var(--gray-400)">Current °C</div>
+            </div>
+            <div class="stat-card purple" id="adminStatCard" style="display:none">
+              <div class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg></div>
+              <div class="stat-label">Total Users</div>
+              <div class="stat-value" id="d-users">0</div>
+              <div class="stat-trend trend-up">Registered accounts</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Weather Overview</div>
+                  <div class="card-sub">Live conditions for your location</div>
+                </div><button class="topbar-btn" style="font-size:12px;padding:5px 10px"
+                  onclick="navigate('weather')">Full details</button>
+              </div>
+              <div id="dashWeather">
+                <div class="weather-loading">⛅ Loading weather data...</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Recent Activity</div>
+                  <div class="card-sub">Your last predictions</div>
+                </div><button class="topbar-btn" style="font-size:12px;padding:5px 10px"
+                  onclick="navigate('history')">View all</button>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Crop</th>
+                      <th>Profit</th>
+                      <th>Date</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentPredictions">
+                    <tr>
+                      <td colspan="3" class="empty">No predictions yet</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ PREDICTOR ══ -->
+        <div class="page" id="page-predict">
+          <div class="grid-2" style="margin-bottom:20px">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Soil Parameters</div>
+                  <div class="card-sub">Enter NPK and soil conditions</div>
+                </div>
+                <button class="weather-autofill-btn" onclick="autoFillFromWeather()"
+                  title="Re-sync temperature, humidity, rainfall from live weather">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+                  </svg>↻ Sync from Weather
+                </button>
+              </div>
+              <div id="weatherSyncBanner"
+                style="display:none;align-items:center;gap:8px;background:var(--blue-50);border:1px solid var(--blue-100);border-radius:var(--radius-xs);padding:8px 12px;margin-bottom:12px;font-size:12px;color:var(--blue-700)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" />
+                </svg>
+                <span id="weatherSyncText">Temperature, Humidity &amp; Rainfall are auto-filled from live weather</span>
+              </div>
+              <div class="param-grid">
+                <div class="param-item">
+                  <div class="param-header"><span class="param-label">Nitrogen (N) kg/ha</span><span class="param-val"
+                      id="sv-N">60</span></div>
+                  <input type="range" id="sl-N" min="0" max="140" value="60" oninput="syncSlider('N',this.value)" />
+                  <input type="number" id="in-N" value="60" min="0" max="140"
+                    style="margin-top:6px;font-family:var(--font-mono);font-size:12px"
+                    oninput="syncInput('N',this.value)" />
+                </div>
+                <div class="param-item">
+                  <div class="param-header"><span class="param-label">Phosphorus (P) kg/ha</span><span class="param-val"
+                      id="sv-P">40</span></div>
+                  <input type="range" id="sl-P" min="5" max="145" value="40" oninput="syncSlider('P',this.value)" />
+                  <input type="number" id="in-P" value="40" min="5" max="145"
+                    style="margin-top:6px;font-family:var(--font-mono);font-size:12px"
+                    oninput="syncInput('P',this.value)" />
+                </div>
+                <div class="param-item">
+                  <div class="param-header"><span class="param-label">Potassium (K) kg/ha</span><span class="param-val"
+                      id="sv-K">35</span></div>
+                  <input type="range" id="sl-K" min="5" max="205" value="35" oninput="syncSlider('K',this.value)" />
+                  <input type="number" id="in-K" value="35" min="5" max="205"
+                    style="margin-top:6px;font-family:var(--font-mono);font-size:12px"
+                    oninput="syncInput('K',this.value)" />
+                </div>
+                <div class="param-item">
+                  <div class="param-header"><span class="param-label">Soil pH</span><span class="param-val"
+                      id="sv-ph">6.5</span></div>
+                  <input type="range" id="sl-ph" min="3.5" max="9" step="0.1" value="6.5"
+                    oninput="syncSlider('ph',this.value)" />
+                  <input type="number" id="in-ph" value="6.5" min="3.5" max="9" step="0.1"
+                    style="margin-top:6px;font-family:var(--font-mono);font-size:12px"
+                    oninput="syncInput('ph',this.value)" />
+                </div>
+                <div class="param-item">
+                  <div class="param-header"><span class="param-label">Temperature (°C)</span><span class="param-val"
+                      id="sv-temperature">24</span></div>
+                  <input type="range" id="sl-temperature" min="8" max="43" value="24"
+                    oninput="syncSlider('temperature',this.value)" />
+                  <input type="number" id="in-temperature" value="24" min="8" max="43"
+                    style="margin-top:6px;font-family:var(--font-mono);font-size:12px"
+                    oninput="syncInput('temperature',this.value)" />
+                </div>
+                <div class="param-item">
+                  <div class="param-header"><span class="param-label">Humidity (%)</span><span class="param-val"
+                      id="sv-humidity">65</span></div>
+                  <input type="range" id="sl-humidity" min="14" max="100" value="65"
+                    oninput="syncSlider('humidity',this.value)" />
+                  <input type="number" id="in-humidity" value="65" min="14" max="100"
+                    style="margin-top:6px;font-family:var(--font-mono);font-size:12px"
+                    oninput="syncInput('humidity',this.value)" />
+                </div>
+                <div class="param-item" style="grid-column:span 2">
+                  <div class="param-header"><span class="param-label">Rainfall (mm/year)</span><span class="param-val"
+                      id="sv-rainfall">80</span></div>
+                  <input type="range" id="sl-rainfall" min="20" max="300" value="80"
+                    oninput="syncSlider('rainfall',this.value)" />
+                  <input type="number" id="in-rainfall" value="80" min="20" max="300"
+                    style="margin-top:6px;font-family:var(--font-mono);font-size:12px"
+                    oninput="syncInput('rainfall',this.value)" />
+                </div>
+              </div>
+              <div class="form-group" style="margin-top:14px;margin-bottom:0">
+                <label>Field Name (optional)</label>
+                <input type="text" id="fieldName" placeholder="e.g. North Field Block A" />
+              </div>
+              <div style="display:flex;gap:10px;margin-top:14px">
+                <button class="btn-primary" id="predictBtn" onclick="runPrediction()"
+                  style="flex:1;justify-content:center">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="5 3 19 12 5 21 5 3" />
+                  </svg>
+                  Get Recommendation
+                </button>
+                <button class="topbar-btn" onclick="savePrediction()">Save</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Quick Presets</div>
+              </div>
+              <div id="presetGrid" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px"></div>
+              <hr class="section-sep" />
+              <div id="emptyResult" style="text-align:center;padding:30px 0;color:var(--gray-400)">
+                <div style="font-size:36px;margin-bottom:8px">🌾</div>
+                <div style="font-size:14px;font-weight:500">No prediction yet</div>
+                <div style="font-size:12px;margin-top:4px">Enter soil parameters and click Recommend</div>
+              </div>
+              <div id="resultContent" style="display:none">
+                <div class="result-box">
+                  <div
+                    style="font-size:12px;color:var(--green-700);text-transform:uppercase;letter-spacing:.5px;font-weight:500;margin-bottom:4px">
+                    Recommended Crop</div>
+                  <div class="result-crop" id="r-crop">—</div>
+                  <div class="result-meta">
+                    <span class="badge badge-green" id="r-profit">High</span>
+                    <span class="badge badge-blue" id="r-conf">0%</span>
+                    <span class="badge" style="background:var(--gray-100);color:var(--gray-600)"
+                      id="r-field">Field</span>
+                  </div>
+                </div>
+                <div
+                  style="font-size:12px;font-weight:500;color:var(--gray-500);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">
+                  Top 3 Candidates</div>
+                <div id="probBars" style="margin-bottom:16px"></div>
+                <div id="aiInsightBox"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ WEATHER PAGE ══ -->
+        <div class="page" id="page-weather">
+          <div class="grid-2" style="margin-bottom:20px">
+            <div>
+              <div class="card" style="margin-bottom:20px">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Current Weather</div>
+                    <div class="card-sub" id="weatherLocationSub">Fetching for your location...</div>
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <button class="topbar-btn" style="font-size:12px;padding:5px 10px" onclick="detectLocation()">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
+                        <circle cx="12" cy="12" r="3" />
+                        <path d="M12 1v4M12 19v4M1 12h4M19 12h4" />
+                      </svg>GPS
+                    </button>
+                    <button class="topbar-btn" style="font-size:12px;padding:5px 10px" onclick="fetchWeather()">↻
+                      Refresh</button>
+                  </div>
+                </div>
+                <div id="mainWeatherWidget">
+                  <div class="weather-loading">⛅ Loading weather data...</div>
+                </div>
+              </div>
+              <div class="card" style="margin-bottom:20px">
+                <div class="card-header">
+                  <div class="card-title">3-Day Forecast</div>
+                  <div class="card-sub">Upcoming precipitation & sunshine</div>
+                </div>
+                <div id="forecastStrip">
+                  <div class="empty">Waiting for weather data...</div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">Change Location</div>
+                </div>
+                <div style="display:flex;gap:8px">
+                  <input type="text" id="weatherCityInput" placeholder="Enter city name, e.g. Chennai" />
+                  <button class="btn-primary" onclick="fetchWeatherByCity()">Search</button>
+                </div>
+                <div style="margin-top:10px">
+                  <button class="weather-autofill-btn" onclick="detectLocation()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="3" />
+                      <path
+                        d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
+                    </svg>
+                    Use my current GPS location
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Agri-Weather Insights</div>
+                <div class="card-sub">Crop-relevant atmospheric data</div>
+              </div>
+              <div id="agriWeatherStats">
+                <div class="empty">Loading weather data...</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Weather → Crop Suitability</div>
+              <div class="card-sub">Based on current conditions</div>
+            </div>
+            <div id="weatherCropSuggestions">
+              <div class="empty">Loading...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ ANALYTICS ══ -->
+        <div class="page" id="page-analytics">
+          <div class="tab-nav">
+            <div class="tab-btn active" onclick="switchTab('analytics','overview',this)">Overview</div>
+            <div class="tab-btn" onclick="switchTab('analytics','soil',this)">Soil Trends</div>
+            <div class="tab-btn" onclick="switchTab('analytics','crops',this)">Crop Performance</div>
+          </div>
+          <div class="tab-pane active" id="atab-overview">
+            <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+              <div class="stat-card green">
+                <div class="stat-label">Total Predictions</div>
+                <div class="stat-value" id="a-total">0</div>
+              </div>
+              <div class="stat-card amber">
+                <div class="stat-label">Avg N (kg/ha)</div>
+                <div class="stat-value" id="a-N">—</div>
+              </div>
+              <div class="stat-card blue">
+                <div class="stat-label">Avg Rainfall</div>
+                <div class="stat-value" id="a-rain">—</div>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">Crop Distribution</div>
+                </div>
+                <div class="chart-container" style="height:250px"><canvas id="cropPieChart"></canvas></div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title">Profit Level Breakdown</div>
+                </div>
+                <div class="chart-container" style="height:250px"><canvas id="profitChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane" id="atab-soil">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Soil Parameter Distribution</div>
+              </div>
+              <div class="chart-container" style="height:280px"><canvas id="soilBarChart"></canvas></div>
+            </div>
+          </div>
+          <div class="tab-pane" id="atab-crops">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Crop Confidence Scores</div>
+              </div>
+              <div class="chart-container" style="height:280px"><canvas id="cropConfChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ MY PREDICTIONS ══ -->
+        <div class="page" id="page-history">
+          <div class="search-row">
+            <input type="text" id="histSearch" placeholder="Search by crop or field..." oninput="renderHistory()" />
+            <button class="topbar-btn" onclick="exportMyCSV()">Export CSV</button>
+            <button class="btn-danger" style="font-size:12px;padding:7px 12px" onclick="clearMyHistory()">Clear
+              All</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Crop</th>
+                    <th>Field</th>
+                    <th>N</th>
+                    <th>P</th>
+                    <th>K</th>
+                    <th>pH</th>
+                    <th>Profit</th>
+                    <th>Confidence</th>
+                  </tr>
+                </thead>
+                <tbody id="histTableBody">
+                  <tr>
+                    <td colspan="9" class="empty">No predictions yet</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ MY PROFILE ══ -->
+        <div class="page" id="page-profile">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Personal Information</div>
+              </div>
+              <div class="profile-photo-area">
+                <div class="profile-photo" id="profilePhoto">A</div>
+                <div class="profile-photo-info">
+                  <div class="name" id="profileName">Loading...</div>
+                  <div class="email" id="profileEmail">—</div>
+                </div>
+              </div>
+              <hr class="section-sep" />
+              <div class="form-row">
+                <div class="form-group"><label>First Name</label><input type="text" id="p-firstName" /></div>
+                <div class="form-group"><label>Last Name</label><input type="text" id="p-lastName" /></div>
+              </div>
+              <div class="form-group"><label>Email</label><input type="email" id="p-email" readonly
+                  style="background:var(--gray-50)" /></div>
+              <div class="form-group"><label>Phone Number</label><input type="tel" id="p-phone" /></div>
+              <div class="form-group"><label>Location</label><input type="text" id="p-location" /></div>
+              <button class="btn-primary" onclick="saveProfile()">Save Changes</button>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Account Settings</div>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div class="toggle-label">Auto-save predictions</div>
+                  <div class="toggle-hint">Automatically save every prediction to history</div>
+                </div>
+                <input type="checkbox" id="s-autosave" checked />
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div class="toggle-label">AI Insights on prediction</div>
+                  <div class="toggle-hint">Auto-generate AI explanation after each prediction</div>
+                </div>
+                <input type="checkbox" id="s-aiinsight" checked />
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div class="toggle-label">Weather auto-refresh</div>
+                  <div class="toggle-hint">Refresh weather data when opening the app</div>
+                </div>
+                <input type="checkbox" id="s-weatherrefresh" checked />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ SOIL ANALYSIS ══ -->
+        <div class="page" id="page-soil">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">🧪 Soil Nutrient Input</div><div class="card-sub">Enter your soil test values for AI analysis</div></div>
+              <div class="form-group"><label>Nitrogen (N) kg/ha</label><input type="number" id="sa-N" min="0" max="200" value="80" /></div>
+              <div class="form-group"><label>Phosphorus (P) kg/ha</label><input type="number" id="sa-P" min="0" max="200" value="45" /></div>
+              <div class="form-group"><label>Potassium (K) kg/ha</label><input type="number" id="sa-K" min="0" max="250" value="40" /></div>
+              <div class="form-group"><label>Soil pH</label><input type="number" id="sa-ph" min="3" max="9" step="0.1" value="6.5" /></div>
+              <div class="form-group"><label>Organic Matter (%)</label><input type="number" id="sa-om" min="0" max="10" step="0.1" value="2.5" /></div>
+              <div class="form-group"><label>Soil Type</label>
+                <select id="sa-type" style="width:100%;padding:8px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-xs);font-size:14px;background:#fff">
+                  <option value="loamy">Loamy</option><option value="clay">Clay</option><option value="sandy">Sandy</option><option value="silty">Silty</option><option value="peaty">Peaty</option><option value="chalky">Chalky</option>
+                </select>
+              </div>
+              <div class="form-group"><label>State / District</label><input type="text" id="sa-location" placeholder="e.g. Tamil Nadu, Coimbatore" /></div>
+              <button class="btn-primary" style="width:100%;margin-top:8px" onclick="runSoilAnalysis()">🤖 Analyze Soil with AI</button>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">📊 Analysis Results</div></div>
+              <div id="soilResultBox" style="min-height:200px;display:flex;align-items:center;justify-content:center;color:var(--gray-400);font-size:13px">Run analysis to see results</div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <div class="card-header"><div class="card-title">🌱 Nutrient Health Gauge</div></div>
+            <div id="soilGaugeBox" style="display:none">
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:8px">
+                <div class="metric-card"><div class="metric-val" id="gauge-N">—</div><div class="metric-label">Nitrogen</div><div id="gauge-N-bar" style="height:6px;border-radius:3px;background:var(--gray-200);margin-top:6px"><div style="height:100%;border-radius:3px;background:var(--green-500);width:0%" id="gauge-N-fill"></div></div></div>
+                <div class="metric-card"><div class="metric-val" id="gauge-P">—</div><div class="metric-label">Phosphorus</div><div style="height:6px;border-radius:3px;background:var(--gray-200);margin-top:6px"><div style="height:100%;border-radius:3px;background:var(--blue-500);width:0%" id="gauge-P-fill"></div></div></div>
+                <div class="metric-card"><div class="metric-val" id="gauge-K">—</div><div class="metric-label">Potassium</div><div style="height:6px;border-radius:3px;background:var(--gray-200);margin-top:6px"><div style="height:100%;border-radius:3px;background:var(--amber-500);width:0%" id="gauge-K-fill"></div></div></div>
+              </div>
+              <div style="margin-top:16px;padding:12px;background:var(--gray-50);border-radius:var(--radius-xs);font-size:12px;color:var(--gray-500)">
+                <strong>Reference:</strong> Optimal N: 80–120 kg/ha | Optimal P: 40–80 kg/ha | Optimal K: 30–60 kg/ha | Ideal pH: 6.0–7.0
+              </div>
+            </div>
+            <div id="soilGaugePlaceholder" style="color:var(--gray-400);font-size:13px;padding:20px 0">Run soil analysis to view nutrient health gauges</div>
+          </div>
+        </div>
+
+        <!-- ══ DISEASE DETECTION ══ -->
+        <div class="page" id="page-disease">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">🔬 Plant Disease Detector</div><div class="card-sub">Describe symptoms or upload leaf image details for AI diagnosis</div></div>
+              <div class="form-group"><label>Crop Name</label>
+                <select id="dd-crop" style="width:100%;padding:8px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-xs);font-size:14px;background:#fff">
+                  <option>Rice</option><option>Wheat</option><option>Maize</option><option>Cotton</option><option>Tomato</option><option>Potato</option><option>Banana</option><option>Mango</option><option>Grapes</option><option>Sugarcane</option><option>Chickpea</option><option>Soybean</option><option>Other</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Describe Symptoms (leaves, stems, roots)</label>
+                <textarea id="dd-symptoms" rows="5" style="width:100%;padding:10px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-xs);font-size:14px;resize:vertical;font-family:var(--font)" placeholder="e.g. Yellow spots on leaves, brown lesions on stem, wilting, white powder on surface, curling leaves..."></textarea>
+              </div>
+              <div class="form-group"><label>Duration of Symptoms</label>
+                <select id="dd-duration" style="width:100%;padding:8px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-xs);font-size:14px;background:#fff">
+                  <option value="1-2 days">1–2 days</option><option value="3-5 days">3–5 days</option><option value="1 week">About 1 week</option><option value="2 weeks">About 2 weeks</option><option value="1 month+">1 month or more</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Affected Area</label>
+                <select id="dd-spread" style="width:100%;padding:8px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-xs);font-size:14px;background:#fff">
+                  <option value="single plant">Single plant</option><option value="few plants">Few plants (5–10%)</option><option value="moderate spread">Moderate spread (10–30%)</option><option value="widespread">Widespread (&gt;30%)</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Current Weather Conditions</label>
+                <select id="dd-weather" style="width:100%;padding:8px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-xs);font-size:14px;background:#fff">
+                  <option value="hot and humid">Hot & Humid</option><option value="hot and dry">Hot & Dry</option><option value="cool and wet">Cool & Wet</option><option value="moderate">Moderate</option>
+                </select>
+              </div>
+              <button class="btn-primary" style="width:100%;margin-top:8px" onclick="runDiseaseDetection()">🔍 Diagnose Disease with AI</button>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">🧬 AI Diagnosis</div></div>
+              <div id="diseaseResultBox" style="min-height:300px;display:flex;align-items:center;justify-content:center;color:var(--gray-400);font-size:13px">Describe symptoms and click Diagnose</div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <div class="card-header"><div class="card-title">📚 Common Diseases Reference</div></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:8px">
+              <div style="padding:12px;background:var(--red-50);border-radius:var(--radius-xs);border-left:3px solid var(--red-500)"><div style="font-weight:600;font-size:13px;color:var(--red-600)">Leaf Blight</div><div style="font-size:12px;color:var(--gray-600);margin-top:4px">Brown/tan lesions, yellowing, common in Rice & Wheat</div></div>
+              <div style="padding:12px;background:var(--amber-50);border-radius:var(--radius-xs);border-left:3px solid var(--amber-500)"><div style="font-weight:600;font-size:13px;color:var(--amber-600)">Powdery Mildew</div><div style="font-size:12px;color:var(--gray-600);margin-top:4px">White powder on leaves, affects Grapes, Wheat, Tomato</div></div>
+              <div style="padding:12px;background:var(--purple-50);border-radius:var(--radius-xs);border-left:3px solid var(--purple-500)"><div style="font-weight:600;font-size:13px;color:var(--purple-600)">Root Rot</div><div style="font-size:12px;color:var(--gray-600);margin-top:4px">Wilting, brown roots, waterlogged soil conditions</div></div>
+              <div style="padding:12px;background:var(--green-50);border-radius:var(--radius-xs);border-left:3px solid var(--green-500)"><div style="font-weight:600;font-size:13px;color:var(--green-700)">Mosaic Virus</div><div style="font-size:12px;color:var(--gray-600);margin-top:4px">Mosaic patterns, distorted leaves, spread by insects</div></div>
+              <div style="padding:12px;background:var(--blue-50);border-radius:var(--radius-xs);border-left:3px solid var(--blue-500)"><div style="font-weight:600;font-size:13px;color:var(--blue-600)">Rust Disease</div><div style="font-size:12px;color:var(--gray-600);margin-top:4px">Orange/red pustules, common in Wheat and Legumes</div></div>
+              <div style="padding:12px;background:var(--gray-50);border-radius:var(--radius-xs);border-left:3px solid var(--gray-400)"><div style="font-weight:600;font-size:13px;color:var(--gray-700)">Downy Mildew</div><div style="font-size:12px;color:var(--gray-600);margin-top:4px">Gray/purple fuzz under leaves, cool wet conditions</div></div>
+            </div>
+            <div style="margin-top:12px;font-size:12px;color:var(--gray-400)">💡 For image-based detection use the <a href="https://www.kaggle.com/datasets/emmarex/plantdisease" target="_blank" style="color:var(--green-600)">PlantVillage CNN model</a> with TensorFlow/PyTorch</div>
+          </div>
+        </div>
+
+        <!-- ══ SMART IRRIGATION ══ -->
+        <div class="page" id="page-irrigation">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">💧 Irrigation Parameters</div><div class="card-sub">Smart schedule based on crop, soil and weather</div></div>
+              <div class="form-group"><label>Crop</label>
+                <select id="irr-crop" style="width:100%;padding:8px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-xs);font-size:14px;background:#fff">
+                  <option>Rice</option><option>Wheat</option><option>Maize</option><option>Cotton</option><option>Sugarcane</option><option>Vegetables</option><option>Banana</option><option>Tomato</option><option>Onion</option><option>Soybean</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Crop Growth Stage</label>
+                <select id="irr-stage" style="width:100%;padding:8px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-xs);font-size:14px;background:#fff">
+                  <option value="germination">Germination / Seedling</option><option value="vegetative">Vegetative Growth</option><option value="flowering">Flowering</option><option value="fruiting">Fruiting / Grain Fill</option><option value="maturity">Maturity / Harvest</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Soil Type</label>
+                <select id="irr-soil" style="width:100%;padding:8px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-xs);font-size:14px;background:#fff">
+                  <option value="sandy">Sandy (high drainage)</option><option value="loamy">Loamy (balanced)</option><option value="clay">Clay (low drainage)</option><option value="silty">Silty</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Field Area (hectares)</label><input type="number" id="irr-area" min="0.1" max="100" step="0.1" value="2" /></div>
+              <div class="form-group"><label>Current Temperature (°C)</label><input type="number" id="irr-temp" min="10" max="50" value="28" /></div>
+              <div class="form-group"><label>Recent Rainfall (mm last 7 days)</label><input type="number" id="irr-rain" min="0" max="200" value="10" /></div>
+              <div class="form-group"><label>Irrigation Method</label>
+                <select id="irr-method" style="width:100%;padding:8px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-xs);font-size:14px;background:#fff">
+                  <option value="drip">Drip Irrigation</option><option value="sprinkler">Sprinkler</option><option value="flood">Flood / Surface</option><option value="furrow">Furrow</option>
+                </select>
+              </div>
+              <button class="btn-primary" style="width:100%;margin-top:8px" onclick="runIrrigationPlan()">💧 Generate AI Irrigation Schedule</button>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">📅 Irrigation Schedule</div></div>
+              <div id="irrigationResultBox" style="min-height:300px;display:flex;align-items:center;justify-content:center;color:var(--gray-400);font-size:13px">Fill parameters and generate schedule</div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <div class="card-header"><div class="card-title">💡 Water Conservation Tips</div></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:8px">
+              <div style="padding:12px;background:var(--blue-50);border-radius:var(--radius-xs)"><div style="font-weight:600;font-size:13px;color:var(--blue-700)">🌙 Irrigate at Night</div><div style="font-size:12px;color:var(--gray-600);margin-top:4px">Evening/night irrigation reduces evaporation by up to 30%</div></div>
+              <div style="padding:12px;background:var(--green-50);border-radius:var(--radius-xs)"><div style="font-weight:600;font-size:13px;color:var(--green-700)">🎯 Drip Systems</div><div style="font-size:12px;color:var(--gray-600);margin-top:4px">Drip irrigation saves 40–60% water vs flood irrigation</div></div>
+              <div style="padding:12px;background:var(--amber-50);border-radius:var(--radius-xs)"><div style="font-weight:600;font-size:13px;color:var(--amber-700)">📊 Monitor Soil Moisture</div><div style="font-size:12px;color:var(--gray-600);margin-top:4px">Use tensiometers to irrigate only when needed</div></div>
+              <div style="padding:12px;background:var(--purple-50);border-radius:var(--radius-xs)"><div style="font-weight:600;font-size:13px;color:var(--purple-600)">♻️ Rainwater Harvest</div><div style="font-size:12px;color:var(--gray-600);margin-top:4px">Collect and store monsoon runoff for dry season use</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ YIELD PREDICTOR ══ -->
+        <div class="page" id="page-yield">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div class="card-title">📈 District-wise Yield Predictor</div><div class="card-sub">AI-powered yield estimation based on district data</div></div>
+              <div class="form-group"><label>State</label>
+                <select id="yp-state" style="width:100%;padding:8px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-xs);font-size:14px;background:#fff">
+                  <option>Tamil Nadu</option><option>Maharashtra</option><option>Punjab</option><option>Uttar Pradesh</option><option>Andhra Pradesh</option><option>Karnataka</option><option>Madhya Pradesh</option><option>Gujarat</option><option>Rajasthan</option><option>West Bengal</option><option>Bihar</option><option>Haryana</option><option>Odisha</option><option>Telangana</option><option>Kerala</option>
+                </select>
+              </div>
+              <div class="form-group"><label>District</label><input type="text" id="yp-district" placeholder="e.g. Coimbatore, Nashik, Amritsar" /></div>
+              <div class="form-group"><label>Crop</label>
+                <select id="yp-crop" style="width:100%;padding:8px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-xs);font-size:14px;background:#fff">
+                  <option>Rice</option><option>Wheat</option><option>Maize</option><option>Cotton</option><option>Sugarcane</option><option>Soybean</option><option>Groundnut</option><option>Mustard</option><option>Sunflower</option><option>Millet</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Season</label>
+                <select id="yp-season" style="width:100%;padding:8px 12px;border:1px solid var(--gray-200);border-radius:var(--radius-xs);font-size:14px;background:#fff">
+                  <option value="Kharif">Kharif (Jun–Oct)</option><option value="Rabi">Rabi (Nov–Mar)</option><option value="Zaid">Zaid (Mar–Jun)</option>
+                </select>
+              </div>
+              <div class="form-group"><label>Annual Rainfall (mm)</label><input type="number" id="yp-rainfall" min="200" max="3000" value="800" /></div>
+              <div class="form-group"><label>Average Temperature (°C)</label><input type="number" id="yp-temp" min="10" max="45" value="27" /></div>
+              <div class="form-group"><label>Fertilizer Usage (kg/ha)</label><input type="number" id="yp-fert" min="0" max="500" value="120" /></div>
+              <div class="form-group"><label>Irrigation Coverage (%)</label><input type="number" id="yp-irr" min="0" max="100" value="60" /></div>
+              <button class="btn-primary" style="width:100%;margin-top:8px" onclick="runYieldPrediction()">📊 Predict Yield with AI</button>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">🎯 Yield Prediction Results</div></div>
+              <div id="yieldResultBox" style="min-height:300px;display:flex;align-items:center;justify-content:center;color:var(--gray-400);font-size:13px">Enter parameters and predict yield</div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <div class="card-header"><div class="card-title">📊 Average Yield Reference (India)</div></div>
+            <div style="overflow-x:auto;margin-top:8px">
+              <table style="width:100%;border-collapse:collapse;font-size:13px">
+                <thead><tr style="background:var(--gray-50)">
+                  <th style="padding:10px;text-align:left;border-bottom:2px solid var(--gray-200);color:var(--gray-700)">Crop</th>
+                  <th style="padding:10px;text-align:right;border-bottom:2px solid var(--gray-200);color:var(--gray-700)">Avg Yield (t/ha)</th>
+                  <th style="padding:10px;text-align:right;border-bottom:2px solid var(--gray-200);color:var(--gray-700)">Best State</th>
+                  <th style="padding:10px;text-align:right;border-bottom:2px solid var(--gray-200);color:var(--gray-700)">Season</th>
+                </tr></thead>
+                <tbody>
+                  <tr style="border-bottom:1px solid var(--gray-100)"><td style="padding:10px">🌾 Rice</td><td style="padding:10px;text-align:right">2.2</td><td style="padding:10px;text-align:right">Punjab</td><td style="padding:10px;text-align:right">Kharif</td></tr>
+                  <tr style="border-bottom:1px solid var(--gray-100)"><td style="padding:10px">🌾 Wheat</td><td style="padding:10px;text-align:right">3.2</td><td style="padding:10px;text-align:right">Haryana</td><td style="padding:10px;text-align:right">Rabi</td></tr>
+                  <tr style="border-bottom:1px solid var(--gray-100)"><td style="padding:10px">🌽 Maize</td><td style="padding:10px;text-align:right">2.8</td><td style="padding:10px;text-align:right">Andhra Pradesh</td><td style="padding:10px;text-align:right">Kharif</td></tr>
+                  <tr style="border-bottom:1px solid var(--gray-100)"><td style="padding:10px">🫘 Soybean</td><td style="padding:10px;text-align:right">1.0</td><td style="padding:10px;text-align:right">Madhya Pradesh</td><td style="padding:10px;text-align:right">Kharif</td></tr>
+                  <tr style="border-bottom:1px solid var(--gray-100)"><td style="padding:10px">🧅 Sugarcane</td><td style="padding:10px;text-align:right">72</td><td style="padding:10px;text-align:right">Uttar Pradesh</td><td style="padding:10px;text-align:right">Zaid</td></tr>
+                  <tr><td style="padding:10px">🌿 Cotton</td><td style="padding:10px;text-align:right">0.48</td><td style="padding:10px;text-align:right">Gujarat</td><td style="padding:10px;text-align:right">Kharif</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="margin-top:12px;font-size:12px;color:var(--gray-400)">Source: FAOSTAT / data.gov.in — National average yields for India 2022–23</div>
+          </div>
+        </div>
+
+        <!-- ══ DATA SOURCES ══ -->
+        <div class="page" id="page-datasources">
+          <div class="card">
+            <div class="card-header"><div class="card-title">🗄️ Agriculture AI — Data Sources</div><div class="card-sub">Curated datasets and APIs for Agriculture + AI projects</div></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:16px">
+              <a href="https://data.gov.in" target="_blank" style="text-decoration:none">
+                <div style="padding:16px;border:1px solid var(--gray-200);border-radius:var(--radius);transition:all .2s;cursor:pointer" onmouseover="this.style.borderColor='var(--green-500)';this.style.background='var(--green-50)'" onmouseout="this.style.borderColor='var(--gray-200)';this.style.background='#fff'">
+                  <div style="font-weight:600;color:var(--green-700);font-size:14px">🏛️ data.gov.in</div><div style="font-size:12px;color:var(--gray-600);margin-top:6px">Crop production, district-wise data, rainfall, soil statistics, fertilizer usage. Best for yield prediction & district analytics.</div><div style="font-size:11px;color:var(--green-600);margin-top:8px">→ Open Government Data India</div>
+                </div>
+              </a>
+              <a href="https://mausam.imd.gov.in" target="_blank" style="text-decoration:none">
+                <div style="padding:16px;border:1px solid var(--gray-200);border-radius:var(--radius);transition:all .2s;cursor:pointer" onmouseover="this.style.borderColor='var(--blue-500)';this.style.background='var(--blue-50)'" onmouseout="this.style.borderColor='var(--gray-200)';this.style.background='#fff'">
+                  <div style="font-weight:600;color:var(--blue-700);font-size:14px">🌦️ India Meteorological Dept</div><div style="font-size:12px;color:var(--gray-600);margin-top:6px">Rainfall, temperature, humidity, climate data. Essential for weather-based crop prediction and climate analytics.</div><div style="font-size:11px;color:var(--blue-600);margin-top:8px">→ mausam.imd.gov.in</div>
+                </div>
+              </a>
+              <a href="https://www.kaggle.com/datasets?search=agriculture" target="_blank" style="text-decoration:none">
+                <div style="padding:16px;border:1px solid var(--gray-200);border-radius:var(--radius);transition:all .2s;cursor:pointer" onmouseover="this.style.borderColor='var(--amber-500)';this.style.background='var(--amber-50)'" onmouseout="this.style.borderColor='var(--gray-200)';this.style.background='#fff'">
+                  <div style="font-weight:600;color:var(--amber-700);font-size:14px">📊 Kaggle Agriculture</div><div style="font-size:12px;color:var(--gray-600);margin-top:6px">Crop Recommendation, PlantVillage (leaf disease), Soil Nutrients, Smart Irrigation datasets. Ready-to-use ML data.</div><div style="font-size:11px;color:var(--amber-600);margin-top:8px">→ kaggle.com/datasets</div>
+                </div>
+              </a>
+              <a href="https://www.fao.org/faostat/en/#data" target="_blank" style="text-decoration:none">
+                <div style="padding:16px;border:1px solid var(--gray-200);border-radius:var(--radius);transition:all .2s;cursor:pointer" onmouseover="this.style.borderColor='var(--green-500)';this.style.background='var(--green-50)'" onmouseout="this.style.borderColor='var(--gray-200)';this.style.background='#fff'">
+                  <div style="font-weight:600;color:var(--green-700);font-size:14px">🌍 FAOSTAT</div><div style="font-size:12px;color:var(--gray-600);margin-top:6px">Global crop production, fertilizer stats, land usage, agricultural trade. Best for research papers and comparative analytics.</div><div style="font-size:11px;color:var(--green-600);margin-top:8px">→ fao.org/faostat</div>
+                </div>
+              </a>
+              <a href="https://icar.org.in" target="_blank" style="text-decoration:none">
+                <div style="padding:16px;border:1px solid var(--gray-200);border-radius:var(--radius);transition:all .2s;cursor:pointer" onmouseover="this.style.borderColor='var(--purple-500)';this.style.background='var(--purple-50)'" onmouseout="this.style.borderColor='var(--gray-200)';this.style.background='#fff'">
+                  <div style="font-weight:600;color:var(--purple-600);font-size:14px">🔬 ICAR</div><div style="font-size:12px;color:var(--gray-600);margin-top:6px">Indian Council of Agricultural Research — agricultural reports, soil studies, crop research publications.</div><div style="font-size:11px;color:var(--purple-600);margin-top:8px">→ icar.org.in</div>
+                </div>
+              </a>
+              <a href="https://earthengine.google.com" target="_blank" style="text-decoration:none">
+                <div style="padding:16px;border:1px solid var(--gray-200);border-radius:var(--radius);transition:all .2s;cursor:pointer" onmouseover="this.style.borderColor='var(--blue-500)';this.style.background='var(--blue-50)'" onmouseout="this.style.borderColor='var(--gray-200)';this.style.background='#fff'">
+                  <div style="font-weight:600;color:var(--blue-700);font-size:14px">🛰️ Google Earth Engine</div><div style="font-size:12px;color:var(--gray-600);margin-top:6px">NDVI analysis, vegetation monitoring, satellite crop monitoring. Ideal for precision agriculture and remote sensing.</div><div style="font-size:11px;color:var(--blue-600);margin-top:8px">→ earthengine.google.com</div>
+                </div>
+              </a>
+              <a href="https://www.kaggle.com/datasets/emmarex/plantdisease" target="_blank" style="text-decoration:none">
+                <div style="padding:16px;border:1px solid var(--gray-200);border-radius:var(--radius);transition:all .2s;cursor:pointer" onmouseover="this.style.borderColor='var(--red-500)';this.style.background='var(--red-50)'" onmouseout="this.style.borderColor='var(--gray-200)';this.style.background='#fff'">
+                  <div style="font-weight:600;color:var(--red-600);font-size:14px">🌿 PlantVillage Dataset</div><div style="font-size:12px;color:var(--gray-600);margin-top:6px">54,000+ labelled leaf images for 14 crop species, 26 diseases. Used for CNN plant disease detection projects.</div><div style="font-size:11px;color:var(--red-600);margin-top:8px">→ Kaggle PlantVillage</div>
+                </div>
+              </a>
+              <a href="https://soilhealth.dac.gov.in" target="_blank" style="text-decoration:none">
+                <div style="padding:16px;border:1px solid var(--gray-200);border-radius:var(--radius);transition:all .2s;cursor:pointer" onmouseover="this.style.borderColor='var(--amber-500)';this.style.background='var(--amber-50)'" onmouseout="this.style.borderColor='var(--gray-200)';this.style.background='#fff'">
+                  <div style="font-weight:600;color:var(--amber-700);font-size:14px">🌱 Soil Health Card Portal</div><div style="font-size:12px;color:var(--gray-600);margin-top:6px">N, P, K values, soil condition data from India's national soil health program. Best for fertilizer recommendation systems.</div><div style="font-size:11px;color:var(--amber-600);margin-top:8px">→ soilhealth.dac.gov.in</div>
+                </div>
+              </a>
+            </div>
+          </div>
+          <div class="card" style="margin-top:16px">
+            <div class="card-header"><div class="card-title">🎯 Recommended Student Projects</div></div>
+            <div style="overflow-x:auto;margin-top:8px">
+              <table style="width:100%;border-collapse:collapse;font-size:13px">
+                <thead><tr style="background:var(--gray-50)">
+                  <th style="padding:10px;text-align:left;border-bottom:2px solid var(--gray-200);color:var(--gray-700)">Project</th>
+                  <th style="padding:10px;text-align:left;border-bottom:2px solid var(--gray-200);color:var(--gray-700)">Dataset</th>
+                  <th style="padding:10px;text-align:left;border-bottom:2px solid var(--gray-200);color:var(--gray-700)">ML Model</th>
+                  <th style="padding:10px;text-align:left;border-bottom:2px solid var(--gray-200);color:var(--gray-700)">Difficulty</th>
+                </tr></thead>
+                <tbody>
+                  <tr style="border-bottom:1px solid var(--gray-100)"><td style="padding:10px">Crop Yield Prediction</td><td style="padding:10px;color:var(--gray-600)">Rainfall + Production</td><td style="padding:10px;color:var(--gray-600)">Random Forest</td><td style="padding:10px"><span style="background:var(--green-100);color:var(--green-700);padding:2px 8px;border-radius:12px;font-size:11px">Easy</span></td></tr>
+                  <tr style="border-bottom:1px solid var(--gray-100)"><td style="padding:10px">Crop Recommendation</td><td style="padding:10px;color:var(--gray-600)">Soil + Weather</td><td style="padding:10px;color:var(--gray-600)">Naive Bayes / RF</td><td style="padding:10px"><span style="background:var(--green-100);color:var(--green-700);padding:2px 8px;border-radius:12px;font-size:11px">Easy</span></td></tr>
+                  <tr style="border-bottom:1px solid var(--gray-100)"><td style="padding:10px">Plant Disease Detection</td><td style="padding:10px;color:var(--gray-600)">PlantVillage Images</td><td style="padding:10px;color:var(--gray-600)">CNN / ResNet</td><td style="padding:10px"><span style="background:var(--amber-100);color:var(--amber-700);padding:2px 8px;border-radius:12px;font-size:11px">Medium</span></td></tr>
+                  <tr style="border-bottom:1px solid var(--gray-100)"><td style="padding:10px">Smart Irrigation</td><td style="padding:10px;color:var(--gray-600)">Soil Moisture + Weather</td><td style="padding:10px;color:var(--gray-600)">Regression / LSTM</td><td style="padding:10px"><span style="background:var(--amber-100);color:var(--amber-700);padding:2px 8px;border-radius:12px;font-size:11px">Medium</span></td></tr>
+                  <tr style="border-bottom:1px solid var(--gray-100)"><td style="padding:10px">Fertilizer Recommendation</td><td style="padding:10px;color:var(--gray-600)">Soil Nutrients</td><td style="padding:10px;color:var(--gray-600)">Decision Tree</td><td style="padding:10px"><span style="background:var(--green-100);color:var(--green-700);padding:2px 8px;border-radius:12px;font-size:11px">Easy</span></td></tr>
+                  <tr><td style="padding:10px">Price Prediction</td><td style="padding:10px;color:var(--gray-600)">Market Price History</td><td style="padding:10px;color:var(--gray-600)">ARIMA / XGBoost</td><td style="padding:10px"><span style="background:var(--red-50);color:var(--red-600);padding:2px 8px;border-radius:12px;font-size:11px">Hard</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ ADMIN: USER MANAGEMENT ══ -->
+        <div class="page" id="page-admin-users">
+          <div class="search-row">
+            <input type="text" id="adminUserSearch" placeholder="Search users..." oninput="renderAdminUsers()" />
+            <button class="btn-primary" onclick="openAddUserModal()">+ Add User</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Location</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th>Preds</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersTableBody">
+                  <tr>
+                    <td colspan="9" class="empty">No users found</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ ADMIN: REPORTS ══ -->
+        <div class="page" id="page-admin-reports">
+          <div class="grid-2" style="margin-bottom:20px">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">AI Executive Summary</div>
+                  <div class="card-sub">AI-generated platform analytics report</div>
+                </div>
+              </div>
+              <p style="font-size:13px;color:var(--gray-400);margin-bottom:16px">Generates an intelligent summary of all
+                prediction data, user activity, and agronomic insights.</p>
+              <button class="btn-primary" onclick="generateReport()">Generate with AI</button>
+              <hr class="section-sep" />
+              <div id="reportOutput" style="font-size:13px;color:var(--gray-500);font-style:italic">Click Generate to
+                produce an AI-powered platform summary.</div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Export Data</div>
+              </div>
+              <div class="report-card">
+                <div class="report-meta">
+                  <div class="report-title">All Predictions (CSV)</div>
+                </div>
+                <div class="report-preview">Export full prediction history with all soil parameters and results.</div>
+                <button class="topbar-btn" style="margin-top:12px" onclick="exportAllCSV()">Download CSV</button>
+              </div>
+              <div class="report-card">
+                <div class="report-meta">
+                  <div class="report-title">User Report (CSV)</div>
+                </div>
+                <div class="report-preview">Export all registered users and their account details.</div>
+                <button class="topbar-btn" style="margin-top:12px" onclick="exportUsersCSV()">Download CSV</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Saved Reports</div>
+            </div>
+            <div id="savedReportsList">
+              <div class="empty">No saved reports yet. Generate one above.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ ADMIN: ALL PREDICTIONS ══ -->
+        <div class="page" id="page-admin-history">
+          <div class="search-row">
+            <input type="text" id="adminHistSearch" placeholder="Search by crop, user, or field..."
+              oninput="renderAdminHistory()" />
+            <button class="topbar-btn" onclick="exportAllCSV()">Export CSV</button>
+            <button class="btn-danger" style="font-size:12px;padding:7px 12px" onclick="clearAllHistory()">Clear
+              All</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>User</th>
+                    <th>Crop</th>
+                    <th>Field</th>
+                    <th>N</th>
+                    <th>P</th>
+                    <th>K</th>
+                    <th>pH</th>
+                    <th>Profit</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminHistTableBody">
+                  <tr>
+                    <td colspan="10" class="empty">No predictions yet</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ ADMIN: SETTINGS ══ -->
+        <div class="page" id="page-admin-settings">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Platform Settings</div>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div class="toggle-label">Allow new registrations</div>
+                  <div class="toggle-hint">Users can self-register accounts</div>
+                </div>
+                <input type="checkbox" id="as-registration" checked />
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div class="toggle-label">AI insights enabled</div>
+                  <div class="toggle-hint">Enable Claude AI insights for all users</div>
+                </div>
+                <input type="checkbox" id="as-ai" checked />
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <div class="toggle-label">Maintenance mode</div>
+                  <div class="toggle-hint">Restrict access to admins only</div>
+                </div>
+                <input type="checkbox" id="as-maintenance" />
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title">Platform Statistics</div>
+              </div>
+              <div id="adminStatsDetail" style="font-size:13px;color:var(--gray-600);line-height:2">Loading...</div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /content -->
+    </div><!-- /main -->
+
+  </div><!-- /appRoot -->
+
+  <!-- ══ MODALS ══ -->
+  <div class="modal" id="addUserModal">
+    <div class="modal-box">
+      <div class="modal-title">Add New User</div>
+      <div class="modal-sub">Create a new user account manually</div>
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" id="nu-firstName"
+            placeholder="First name" /></div>
+        <div class="form-group"><label>Last Name</label><input type="text" id="nu-lastName" placeholder="Last name" />
+        </div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" id="nu-email" placeholder="user@example.com" />
+      </div>
+      <div class="form-group"><label>Phone</label><input type="tel" id="nu-phone" placeholder="+91 98765 43210" /></div>
+      <div class="form-group"><label>Location</label><input type="text" id="nu-location" placeholder="City, State" />
+      </div>
+      <div class="form-group"><label>Role</label>
+        <select id="nu-role">
+          <option value="user">User</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Password</label><input type="password" id="nu-password"
+          placeholder="Temporary password" /></div>
+      <div class="modal-actions">
+        <button class="topbar-btn" onclick="closeModal('addUserModal')">Cancel</button>
+        <button class="btn-primary" onclick="addUser()">Create User</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="editUserModal">
+    <div class="modal-box">
+      <div class="modal-title">Edit User</div>
+      <div class="modal-sub">Update user account details</div>
+      <input type="hidden" id="eu-id" />
+      <div class="form-row">
+        <div class="form-group"><label>First Name</label><input type="text" id="eu-firstName" /></div>
+        <div class="form-group"><label>Last Name</label><input type="text" id="eu-lastName" /></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" id="eu-email" readonly
+          style="background:var(--gray-50)" /></div>
+      <div class="form-group"><label>Phone</label><input type="tel" id="eu-phone" /></div>
+      <div class="form-group"><label>Location</label><input type="text" id="eu-location" /></div>
+      <div class="form-group"><label>Role</label>
+        <select id="eu-role">
+          <option value="user">User</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Status</label>
+        <select id="eu-status">
+          <option value="Active">Active</option>
+          <option value="Suspended">Suspended</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="topbar-btn" onclick="closeModal('editUserModal')">Cancel</button>
+        <button class="btn-primary" onclick="saveEditUser()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loadingOverlay">
+    <div class="spinner"></div>
+    <div id="loadingText" style="font-size:13px;color:var(--gray-600);font-weight:500">Loading...</div>
+  </div>
+
+  <!-- NOTIFICATION -->
+  <div id="notif"></div>
+
+  <script>
+    // ════════════════════════════════════════════════
+    // STORE (in-memory database)
+    // ════════════════════════════════════════════════
+    let store = {
+      users: [],
+      predictions: [],
+      reports: [],
+      currentUser: null,
+      weatherData: null,
+      weatherCity: null,
+    };
+
+    // ── Store init — no default admin, setup screen handles first run ──
+
+    // ── API helper — attaches auth token to all requests ──────────────
+    async function apiRequest(url, options = {}) {
+      const token = localStorage.getItem('agrisense_token') || '';
+      options.headers = Object.assign({ 'Content-Type': 'application/json', 'X-Token': token }, options.headers || {});
+      if (options.body && typeof options.body !== 'string') options.body = JSON.stringify(options.body);
+      return fetch(url, options);
+    }
+
+    function initStore() {
+      const saved = localStorage.getItem('agrisense_store');
+      if (saved) {
+        try {
+          const s = JSON.parse(saved);
+          store.users = s.users || [];
+          store.predictions = s.predictions || [];
+          store.reports = s.reports || [];
+        } catch (e) { }
+      }
+      // No automatic admin seeding — admin is created via one-time setup screen
+    }
+
+    // ── Admin Setup (first run only) ──────────────────────────────────────────
+    function checkPwStrength(pw) {
+      const bar = document.getElementById('pwStrengthBar');
+      const hint = document.getElementById('pwStrengthHint');
+      if (!bar) return;
+      if (pw.length === 0) { bar.className = 'pw-strength'; hint.textContent = 'Enter a password'; return; }
+      const hasUpper = /[A-Z]/.test(pw);
+      const hasNum = /[0-9]/.test(pw);
+      const hasSpec = /[^A-Za-z0-9]/.test(pw);
+      const score = (pw.length >= 8 ? 1 : 0) + (hasUpper ? 1 : 0) + (hasNum ? 1 : 0) + (hasSpec ? 1 : 0);
+      if (score <= 1) { bar.className = 'pw-strength weak'; hint.textContent = 'Weak — add numbers and uppercase'; }
+      else if (score === 2 || score === 3) { bar.className = 'pw-strength fair'; hint.textContent = 'Fair — add special characters to strengthen'; }
+      else { bar.className = 'pw-strength strong'; hint.textContent = 'Strong password ✓'; }
+    }
+
+    function showAdminSetup() {
+      document.getElementById('adminSetupScreen').classList.remove('hidden');
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appRoot').style.display = 'none';
+    }
+
+    async function doAdminSetup() {
+      const firstName = document.getElementById('setup-firstName').value.trim();
+      const lastName = document.getElementById('setup-lastName').value.trim();
+      const email = document.getElementById('setup-email').value.trim().toLowerCase();
+      const phone = document.getElementById('setup-phone').value.trim();
+      const location = document.getElementById('setup-location').value.trim();
+      const password = document.getElementById('setup-password').value;
+      const confirm = document.getElementById('setup-confirm').value;
+
+      const err = msg => { const el = document.getElementById('setupError'); el.textContent = msg; el.style.display = 'block'; };
+
+      if (!firstName || !lastName) { err('Please enter your full name.'); return; }
+      if (!email || !email.includes('@')) { err('Enter a valid email address.'); return; }
+      if (!phone) { err('Phone number is required.'); return; }
+      if (!location) { err('Location is required.'); return; }
+      if (password.length < 8) { err('Password must be at least 8 characters.'); return; }
+      if (password !== confirm) { err('Passwords do not match.'); return; }
+
+      const btn = document.querySelector('#adminSetupScreen .auth-btn');
+      btn.disabled = true;
+      btn.textContent = 'Creating account…';
+
+      try {
+        const resp = await fetch('/api/auth/setup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ firstName, lastName, email, phone, location, password })
+        });
+        const data = await resp.json();
+        if (!resp.ok) { err(data.error || 'Setup failed. Please try again.'); btn.disabled = false; btn.textContent = 'Create Admin Account & Launch App'; return; }
+
+        // Store token and user
+        localStorage.setItem('agrisense_token', data.token);
+        store.currentUser = data.user;
+        store.users = [data.user];
+        localStorage.setItem('agrisense_setup_done', '1');
+        document.getElementById('adminSetupScreen').classList.add('hidden');
+        launchApp();
+      } catch (e) {
+        err('Network error — make sure the server is running.');
+        btn.disabled = false;
+        btn.textContent = 'Create Admin Account & Launch App';
+      }
+    }
+
+    function saveStore() {
+      localStorage.setItem('agrisense_store', JSON.stringify({
+        users: store.users,
+        predictions: store.predictions,
+        reports: store.reports,
+      }));
+    }
+
+    // ════════════════════════════════════════════════
+    // AUTH
+    // ════════════════════════════════════════════════
+    function switchAuthTab(tab) {
+      document.querySelectorAll('.auth-tab').forEach((t, i) => t.classList.toggle('active', (i === 0 && tab === 'login') || (i === 1 && tab === 'register')));
+      document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+      document.getElementById(tab + 'Form').classList.add('active');
+    }
+
+    function showAuthError(formId, msg) {
+      const el = document.getElementById(formId + 'Error');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 4000);
+    }
+
+    async function doLogin() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if (!email || !password) { showAuthError('login', 'Please enter email and password.'); return; }
+
+      const btn = document.querySelector('#loginForm .auth-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Signing in…'; }
+
+      try {
+        const resp = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await resp.json();
+        if (!resp.ok) { showAuthError('login', data.error || 'Login failed.'); if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; } return; }
+
+        localStorage.setItem('agrisense_token', data.token);
+        store.currentUser = data.user;
+        launchApp();
+      } catch (e) {
+        showAuthError('login', 'Network error — make sure the server is running.');
+        if (btn) { btn.disabled = false; btn.textContent = 'Sign In'; }
+      }
+    }
+
+    async function doRegister() {
+      const firstName = document.getElementById('r-firstName').value.trim();
+      const lastName = document.getElementById('r-lastName').value.trim();
+      const email = document.getElementById('r-email').value.trim();
+      const phone = document.getElementById('r-phone').value.trim();
+      const location = document.getElementById('r-location').value.trim();
+      const password = document.getElementById('r-password').value;
+
+      if (!firstName || !lastName) { showAuthError('register', 'Please enter your full name.'); return; }
+      if (!email.includes('@')) { showAuthError('register', 'Enter a valid email address.'); return; }
+      if (!phone) { showAuthError('register', 'Phone number is required.'); return; }
+      if (!location) { showAuthError('register', 'Location is required for weather data.'); return; }
+      if (password.length < 6) { showAuthError('register', 'Password must be at least 6 characters.'); return; }
+
+      const btn = document.querySelector('#registerForm .auth-btn');
+      if (btn) { btn.disabled = true; btn.textContent = 'Creating account…'; }
+
+      try {
+        const resp = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ firstName, lastName, email, phone, location, password })
+        });
+        const data = await resp.json();
+        if (!resp.ok) { showAuthError('register', data.error || 'Registration failed.'); if (btn) { btn.disabled = false; btn.textContent = 'Create Account'; } return; }
+
+        localStorage.setItem('agrisense_token', data.token);
+        store.currentUser = data.user;
+        launchApp();
+      } catch (e) {
+        showAuthError('register', 'Network error — make sure the server is running.');
+        if (btn) { btn.disabled = false; btn.textContent = 'Create Account'; }
+      }
+    }
+
+    async function doLogout() {
+      if (!confirm('Sign out of AgriSense Pro?')) return;
+      const token = localStorage.getItem('agrisense_token');
+      if (token) {
+        try { await fetch('/api/auth/logout', { method: 'POST', headers: { 'X-Token': token } }); } catch (e) { }
+        localStorage.removeItem('agrisense_token');
+      }
+      store.currentUser = null;
+      store.weatherData = null;
+      store.weatherCity = null;
+      // Reset topbar weather pill
+      const pill = document.getElementById('topbarWeatherPill');
+      if (pill) pill.style.display = 'none';
+      // Destroy charts
+      Object.values(chartInstances).forEach(c => { try { c.destroy(); } catch (e) { } });
+      chartInstances = {};
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('adminSetupScreen').classList.add('hidden');
+      document.getElementById('appRoot').style.display = 'none';
+      // Clear login fields for security
+      const le = document.getElementById('loginEmail');
+      const lp = document.getElementById('loginPassword');
+      if (le) le.value = '';
+      if (lp) lp.value = '';
+    }
+
+    function tryAutoLogin() {
+      const token = localStorage.getItem('agrisense_token');
+      if (token) {
+        // Verify token with server asynchronously
+        fetch('/api/auth/me', { headers: { 'X-Token': token } })
+          .then(r => r.ok ? r.json() : null)
+          .then(data => {
+            if (data && data.id) {
+              store.currentUser = data;
+              document.getElementById('authScreen').classList.add('hidden');
+              launchApp();
+            } else {
+              localStorage.removeItem('agrisense_token');
+              document.getElementById('authScreen').classList.remove('hidden');
+            }
+          })
+          .catch(() => {
+            document.getElementById('authScreen').classList.remove('hidden');
+          });
+        return true; // optimistic — hides auth screen while verifying
+      }
+      return false;
+    }
+
+    function launchApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appRoot').style.display = '';
+      const u = store.currentUser;
+      const fullName = u.firstName + ' ' + u.lastName;
+      document.getElementById('sidebarAvatar').textContent = (u.firstName[0] || 'U').toUpperCase();
+      document.getElementById('sidebarName').textContent = fullName;
+      document.getElementById('sidebarRole').textContent = u.role === 'admin' ? '⚡ Administrator' : 'Farmer';
+      // Show admin nav items
+      const isAdmin = u.role === 'admin';
+      document.querySelectorAll('.nav-item.admin-only, .nav-section.admin-only').forEach(el => el.classList.toggle('show', isAdmin));
+      document.getElementById('adminStatCard').style.display = isAdmin ? '' : 'none';
+      navigate('dashboard');
+      updateCounts();
+      fetchWeather();
+    }
+
+    async function detectLocation() {
+      if (!navigator.geolocation) { showNotif('Geolocation not supported by this browser', 'error'); return; }
+      showLoading('Detecting your GPS location...');
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude, longitude } = pos.coords;
+          try {
+            // Reverse geocode via Nominatim (free OpenStreetMap)
+            const revR = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`);
+            const revD = await revR.json();
+            const city = revD.address?.city || revD.address?.town || revD.address?.village || revD.address?.county || 'Your Location';
+            const state = revD.address?.state || '';
+            const cityLabel = state ? `${city}, ${state}` : city;
+
+            // Fetch Open-Meteo weather for exact coords
+            const wR = await fetch(
+              `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
+              `&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,surface_pressure,cloud_cover,uv_index` +
+              `&daily=precipitation_sum,sunshine_duration,uv_index_max,rain_sum&timezone=auto&forecast_days=3`
+            );
+            const wD = await wR.json();
+            store.weatherData = wD;
+            store.weatherCity = cityLabel;
+            store.weatherCoords = { lat: latitude, lon: longitude };
+
+            const locEl = document.getElementById('r-location');
+            if (locEl) locEl.value = cityLabel;
+            const cityInp = document.getElementById('weatherCityInput');
+            if (cityInp) cityInp.value = city;
+
+            hideLoading();
+            renderWeatherAll();
+            updateTopbarWeather();
+            showNotif('Location detected: ' + cityLabel, 'success');
+          } catch (e) {
+            // Fallback: weather by raw coords, no reverse geocode
+            try {
+              const wR = await fetch(
+                `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
+                `&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,surface_pressure,cloud_cover,uv_index` +
+                `&daily=precipitation_sum,sunshine_duration,uv_index_max,rain_sum&timezone=auto&forecast_days=3`
+              );
+              const wD = await wR.json();
+              store.weatherData = wD;
+              store.weatherCity = `${latitude.toFixed(3)}N, ${longitude.toFixed(3)}E`;
+              store.weatherCoords = { lat: latitude, lon: longitude };
+              hideLoading();
+              renderWeatherAll();
+              updateTopbarWeather();
+              showNotif('Weather loaded from GPS coordinates', 'success');
+            } catch (e2) { hideLoading(); showNotif('Could not fetch weather data', 'error'); }
+          }
+        },
+        (err) => { hideLoading(); showNotif('Location access denied — search by city instead', 'error'); }
+      );
+    }
+
+    // ════════════════════════════════════════════════
+    // NAVIGATION
+    // ════════════════════════════════════════════════
+    const PAGE_TITLES = {
+      dashboard: { title: 'Dashboard', sub: 'Your AgriSense overview' },
+      predict: { title: 'Crop Predictor', sub: 'Enter soil parameters for AI recommendations' },
+      weather: { title: 'Weather Data', sub: 'Live atmospheric conditions for your location' },
+      analytics: { title: 'Analytics', sub: 'Deep insights from your prediction data' },
+      history: { title: 'My Predictions', sub: 'Your personal prediction history' },
+      profile: { title: 'My Profile', sub: 'Account information and settings' },
+      'admin-users': { title: 'User Management', sub: 'Manage all registered accounts' },
+      'admin-reports': { title: 'Reports', sub: 'AI-generated reports and data exports' },
+      'admin-history': { title: 'All Predictions', sub: 'Full platform prediction log' },
+      'admin-settings': { title: 'Platform Settings', sub: 'System configuration and controls' },
+      soil: { title: 'Soil Analysis', sub: 'AI-powered soil nutrient analysis and fertilizer recommendations' },
+      disease: { title: 'Disease Detection', sub: 'AI-powered plant disease diagnosis and treatment advice' },
+      irrigation: { title: 'Smart Irrigation', sub: 'AI irrigation scheduling based on crop, soil and weather' },
+      yield: { title: 'Yield Predictor', sub: 'District-wise crop yield prediction using agronomic data' },
+      datasources: { title: 'Data Sources', sub: 'Curated agriculture datasets and APIs for AI projects' },
+    };
+
+    function navigate(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      const pageEl = document.getElementById('page-' + page);
+      if (!pageEl) return;
+      pageEl.classList.add('active');
+      // find nav item by onclick matching
+      document.querySelectorAll('.nav-item').forEach(n => {
+        if (n.getAttribute('onclick') === `navigate('${page}')`) n.classList.add('active');
+      });
+      const t = PAGE_TITLES[page] || { title: page, sub: '' };
+      document.getElementById('topbarTitle').textContent = t.title;
+      document.getElementById('topbarSub').textContent = t.sub;
+      if (page === 'dashboard') refreshDashboard();
+      if (page === 'analytics') refreshAnalytics();
+      if (page === 'history') renderHistory();
+      if (page === 'profile') refreshProfile();
+      if (page === 'admin-users') renderAdminUsers();
+      if (page === 'admin-history') renderAdminHistory();
+      if (page === 'admin-reports') renderSavedReports();
+      if (page === 'admin-settings') refreshAdminStats();
+      if (page === 'weather') renderWeatherAll();
+      if (page === 'soil') initSoilPage();
+      if (page === 'disease') initDiseasePage();
+      if (page === 'irrigation') initIrrigationPage();
+      if (page === 'yield') initYieldPage();
+    }
+
+    // ════════════════════════════════════════════════
+    // WEATHER API (Open-Meteo — FREE, no key required)
+    // ════════════════════════════════════════════════
+    async function fetchWeather() {
+      const u = store.currentUser;
+      if (!u) return;
+      const rawLocation = (u.location || 'Chennai').trim();
+      // Extract just the city name (first part before comma) for geocoding accuracy
+      // e.g. "Thiruvallur, Tamil Nadu" → "Thiruvallur"
+      const city = rawLocation.split(',')[0].trim() || 'Chennai';
+      console.log('[AgriSense] Auto-fetching weather for:', city, '(from profile:', rawLocation + ')');
+      await fetchWeatherByCity(city, false, rawLocation);
+    }
+
+    async function fetchWeatherByCity(city, silent, fullLocation) {
+      city = city || document.getElementById('weatherCityInput')?.value?.trim() || 'Chennai';
+      if (!city) return;
+      console.log('[AgriSense] Fetching weather for city:', city);
+
+      // Show loading state in dashboard weather widget immediately
+      const dashW = document.getElementById('dashWeather');
+      if (dashW) dashW.innerHTML = '<div class="weather-loading">⛅ Fetching weather for ' + (fullLocation || city) + '...</div>';
+
+      showLoading('Fetching weather for ' + city + '...');
+      try {
+        // Step 1: Geocode via Open-Meteo geocoding API (free, no key)
+        // Always send plain city name only — the API doesn't handle "City, State" format
+        let geoURL = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=5&language=en&format=json`;
+        const geoR = await fetch(geoURL);
+        const geoD = await geoR.json();
+        console.log('[AgriSense] Geocode results:', geoD);
+
+        if (!geoD.results || !geoD.results.length) {
+          hideLoading();
+          if (dashW) dashW.innerHTML = '<div class="weather-loading" style="color:#e53e3e">❌ City not found: "' + city + '"<br><small>Go to Weather tab to search manually.</small></div>';
+          showNotif('City not found: "' + city + '" — update your profile location.', 'error');
+          return;
+        }
+
+        // If we have a state/region hint from fullLocation, prefer the result matching that state
+        let chosen = geoD.results[0];
+        if (fullLocation && fullLocation.includes(',')) {
+          const statePart = fullLocation.split(',').slice(1).join(',').trim().toLowerCase();
+          const stateMatch = geoD.results.find(r =>
+            (r.admin1 || '').toLowerCase().includes(statePart) ||
+            statePart.includes((r.admin1 || '').toLowerCase())
+          );
+          if (stateMatch) chosen = stateMatch;
+        }
+
+        const { latitude, longitude, name, country, admin1 } = chosen;
+        const parts = [name, admin1, country].filter(Boolean);
+        store.weatherCity = parts.join(', ');
+        store.weatherCoords = { lat: latitude, lon: longitude };
+
+        // Step 2: Fetch live weather from Open-Meteo
+        const wR = await fetch(
+          `https://api.open-meteo.com/v1/forecast` +
+          `?latitude=${latitude}&longitude=${longitude}` +
+          `&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,` +
+          `weather_code,wind_speed_10m,surface_pressure,cloud_cover,uv_index` +
+          `&daily=precipitation_sum,sunshine_duration,uv_index_max,rain_sum` +
+          `&hourly=soil_moisture_0_to_1cm` +
+          `&timezone=auto&forecast_days=3`
+        );
+        const wD = await wR.json();
+        console.log('[AgriSense] Weather data received for', store.weatherCity, ':', wD);
+        store.weatherData = wD;
+
+        hideLoading();
+        renderWeatherAll();
+        updateDashboardWeather();
+        updateTopbarWeather();
+        if (!silent) showNotif('✅ Weather updated: ' + store.weatherCity, 'success');
+        const cityInp = document.getElementById('weatherCityInput');
+        if (cityInp && !cityInp.value) cityInp.value = name;
+      } catch (e) {
+        hideLoading();
+        console.error('[AgriSense] Weather fetch error:', e);
+        if (dashW) dashW.innerHTML = '<div class="weather-loading" style="color:#e53e3e">❌ Weather fetch failed<br><small>Check your internet connection and try again.</small></div>';
+        showNotif('Weather fetch failed — check your connection.', 'error');
+      }
+    }
+
+    function updateTopbarWeather() {
+      const w = store.weatherData;
+      if (!w) return;
+      const c = w.current;
+      const emoji = weatherCodeToEmoji(c.weather_code);
+      const pill = document.getElementById('topbarWeatherPill');
+      const txt = document.getElementById('topbarWeatherText');
+      if (pill && txt) {
+        txt.textContent = `${emoji} ${c.temperature_2m}°C · ${c.relative_humidity_2m}% humidity`;
+        pill.style.display = 'flex';
+      }
+    }
+
+    function weatherCodeToDesc(code) {
+      const codes = {
+        0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
+        45: 'Foggy', 48: 'Icy fog', 51: 'Light drizzle', 53: 'Drizzle', 55: 'Heavy drizzle',
+        61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 71: 'Light snow', 73: 'Snow', 75: 'Heavy snow',
+        77: 'Snow grains', 80: 'Light showers', 81: 'Showers', 82: 'Heavy showers',
+        85: 'Snow showers', 86: 'Heavy snow showers', 95: 'Thunderstorm', 96: 'Hail storm', 99: 'Severe hail'
+      };
+      return codes[code] || 'Unknown';
+    }
+
+    function weatherCodeToEmoji(code) {
+      if (code === 0 || code === 1) return '☀️';
+      if (code === 2 || code === 3) return '⛅';
+      if (code >= 45 && code <= 48) return '🌫️';
+      if (code >= 51 && code <= 65) return '🌧️';
+      if (code >= 71 && code <= 77) return '❄️';
+      if (code >= 80 && code <= 82) return '🌦️';
+      if (code >= 95) return '⛈️';
+      return '🌤️';
+    }
+
+    function renderWeatherAll() {
+      const w = store.weatherData;
+      if (!w) return;
+      const c = w.current;
+      const d = w.daily;
+      const city = store.weatherCity || 'Your location';
+
+      const temp = c.temperature_2m;
+      const humidity = c.relative_humidity_2m;
+      const precip = c.precipitation;
+      const windSpeed = c.wind_speed_10m;
+      const pressure = c.surface_pressure;
+      const cloud = c.cloud_cover;
+      const uvIndex = c.uv_index;
+      const wCode = c.weather_code;
+      const emoji = weatherCodeToEmoji(wCode);
+      const desc = weatherCodeToDesc(wCode);
+
+      // Daily data
+      const dailyRain = d?.rain_sum?.[0] || 0;
+      const sunshineSec = d?.sunshine_duration?.[0] || 0;
+      const sunshineHrs = (sunshineSec / 3600).toFixed(1);
+      const uvMax = d?.uv_index_max?.[0] || uvIndex || 0;
+
+      const weatherHTML = `
+    <div class="weather-widget">
+      <div class="weather-location">📍 ${city}</div>
+      <div class="weather-temp">${temp}°C <span style="font-size:16px">${emoji}</span></div>
+      <div class="weather-desc">${desc} · Feels like ${c.apparent_temperature}°C</div>
+      <div class="weather-stats">
+        <div class="weather-stat"><div class="weather-stat-val">${humidity}%</div><div class="weather-stat-label">Humidity</div></div>
+        <div class="weather-stat"><div class="weather-stat-val">${precip} mm</div><div class="weather-stat-label">Precipitation</div></div>
+        <div class="weather-stat"><div class="weather-stat-val">${windSpeed} km/h</div><div class="weather-stat-label">Wind</div></div>
+        <div class="weather-stat"><div class="weather-stat-val">${pressure} hPa</div><div class="weather-stat-label">Pressure</div></div>
+        <div class="weather-stat"><div class="weather-stat-val">${cloud}%</div><div class="weather-stat-label">Cloud Cover</div></div>
+        <div class="weather-stat"><div class="weather-stat-val">${sunshineHrs} hr</div><div class="weather-stat-label">Sunshine</div></div>
+      </div>
+    </div>`;
+
+      const agriHTML = `
+    <div style="display:grid;gap:12px">
+      ${agriStat('🌡️ Temperature', temp + '°C', getAgriNote('temp', temp))}
+      ${agriStat('💧 Humidity', humidity + '%', getAgriNote('humidity', humidity))}
+      ${agriStat('🌧️ Rainfall Today', precip + ' mm', getAgriNote('rain', precip))}
+      ${agriStat('🌞 Sunshine Hours', sunshineHrs + ' hrs', getAgriNote('sun', parseFloat(sunshineHrs)))}
+      ${agriStat('🌬️ Wind Speed', windSpeed + ' km/h', getAgriNote('wind', windSpeed))}
+      ${agriStat('☁️ Cloud Cover', cloud + '%', getAgriNote('cloud', cloud))}
+      ${agriStat('🔆 UV Index', uvMax, getAgriNote('uv', uvMax))}
+    </div>`;
+
+      const mainW = document.getElementById('mainWeatherWidget');
+      const dashW = document.getElementById('dashWeather');
+      if (mainW) mainW.innerHTML = weatherHTML;
+      if (dashW) dashW.innerHTML = weatherHTML;
+
+      const agriW = document.getElementById('agriWeatherStats');
+      if (agriW) agriW.innerHTML = agriHTML;
+
+      const subEl = document.getElementById('weatherLocationSub');
+      if (subEl) subEl.textContent = 'Live data for ' + city;
+
+      renderWeatherCropSuggestions(temp, humidity, precip);
+      renderForecastStrip(w);
+      updateDashboardWeather();
+      updateTopbarWeather();
+      autoFillPredictorFromWeather(w); // always sync predictor sliders with live weather
+    }
+
+    function renderForecastStrip(w) {
+      const el = document.getElementById('forecastStrip');
+      if (!el || !w.daily) return;
+      const d = w.daily;
+      const days = (d.time || []).slice(0, 3);
+      const dayNames = ['Today', 'Tomorrow', 'Day 3'];
+      el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">` +
+        days.map((date, i) => {
+          const rain = (d.rain_sum?.[i] ?? d.precipitation_sum?.[i] ?? 0).toFixed(1);
+          const uvMax = (d.uv_index_max?.[i] ?? 0).toFixed(1);
+          const sunSec = d.sunshine_duration?.[i] ?? 0;
+          const sunHrs = (sunSec / 3600).toFixed(1);
+          const label = dayNames[i] || date;
+          const rainColor = rain > 10 ? 'var(--blue-600)' : rain > 2 ? 'var(--blue-500)' : 'var(--gray-400)';
+          return `<div style="background:var(--gray-50);border-radius:10px;padding:16px;text-align:center">
+        <div style="font-size:12px;font-weight:600;color:var(--gray-500);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px">${label}</div>
+        <div style="font-size:13px;color:var(--gray-700);margin-bottom:6px">🌧️ <strong style="color:${rainColor}">${rain} mm</strong> rain</div>
+        <div style="font-size:13px;color:var(--gray-700);margin-bottom:6px">☀️ <strong style="color:var(--amber-600)">${sunHrs} hrs</strong> sun</div>
+        <div style="font-size:13px;color:var(--gray-700)">🔆 UV <strong>${uvMax}</strong></div>
+      </div>`;
+        }).join('') + `</div>`;
+    }
+
+    function agriStat(label, value, note) {
+      const color = note.level === 'good' ? 'var(--green-600)' : note.level === 'warn' ? 'var(--amber-600)' : 'var(--red-500)';
+      return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--gray-50);border-radius:8px">
+    <div style="font-size:13px;font-weight:500;color:var(--gray-700)">${label}</div>
+    <div style="text-align:right">
+      <div style="font-size:14px;font-weight:600;color:var(--gray-900)">${value}</div>
+      <div style="font-size:11px;color:${color}">${note.text}</div>
+    </div>
+  </div>`;
+    }
+
+    function getAgriNote(type, val) {
+      if (type === 'temp') {
+        if (val < 10) return { level: 'bad', text: 'Too cold for most crops' };
+        if (val < 20) return { level: 'warn', text: 'Cool — good for wheat, lentil' };
+        if (val <= 30) return { level: 'good', text: 'Optimal growing range' };
+        return { level: 'warn', text: 'Hot — ensure irrigation' };
+      }
+      if (type === 'humidity') {
+        if (val < 30) return { level: 'warn', text: 'Low — drought stress risk' };
+        if (val <= 75) return { level: 'good', text: 'Ideal humidity range' };
+        return { level: 'warn', text: 'High — fungal disease risk' };
+      }
+      if (type === 'rain') {
+        if (val === 0) return { level: 'warn', text: 'No rain today' };
+        if (val < 5) return { level: 'good', text: 'Light rain — beneficial' };
+        if (val < 20) return { level: 'good', text: 'Good rainfall' };
+        return { level: 'warn', text: 'Heavy rain — flood risk' };
+      }
+      if (type === 'sun') {
+        if (val < 3) return { level: 'warn', text: 'Low light — check shaded crops' };
+        if (val <= 7) return { level: 'good', text: 'Good sunlight hours' };
+        return { level: 'warn', text: 'High — risk of heat stress' };
+      }
+      if (type === 'wind') {
+        if (val < 20) return { level: 'good', text: 'Calm — ideal for crops' };
+        if (val < 40) return { level: 'warn', text: 'Moderate — check staking' };
+        return { level: 'bad', text: 'Strong winds — crop damage risk' };
+      }
+      if (type === 'cloud') {
+        if (val < 20) return { level: 'good', text: 'Clear sky' };
+        if (val < 60) return { level: 'good', text: 'Partly cloudy' };
+        return { level: 'warn', text: 'Overcast — low photosynthesis' };
+      }
+      if (type === 'uv') {
+        if (val < 3) return { level: 'good', text: 'Low UV' };
+        if (val < 6) return { level: 'good', text: 'Moderate UV' };
+        if (val < 8) return { level: 'warn', text: 'High UV — protect workers' };
+        return { level: 'bad', text: 'Very high UV — avoid fieldwork' };
+      }
+      return { level: 'good', text: 'Normal' };
+    }
+
+    function renderWeatherCropSuggestions(temp, humidity, rain) {
+      const el = document.getElementById('weatherCropSuggestions');
+      if (!el) return;
+      const suits = [];
+      Object.entries(CROP_PROFILES).forEach(([crop, p]) => {
+        const tDiff = Math.abs(p.temperature - temp);
+        const hDiff = Math.abs(p.humidity - humidity);
+        const score = 100 - tDiff * 2 - hDiff * 0.5;
+        suits.push({ crop, score: Math.max(0, score).toFixed(0), profit: p.profit });
+      });
+      suits.sort((a, b) => b.score - a.score);
+      const top = suits.slice(0, 6);
+      el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">${top.map(({ crop, score, profit }) => `
+    <div style="background:var(--gray-50);border-radius:8px;padding:14px;display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-weight:600;color:var(--gray-800);font-size:13px">${cap(crop)}</div><span class="badge ${profit === 'High' ? 'badge-green' : profit === 'Medium' ? 'badge-amber' : 'badge-red'}" style="margin-top:4px">${profit} profit</span></div>
+      <div style="font-size:18px;font-weight:700;color:var(--green-700)">${score}%</div>
+    </div>`).join('')}</div>`;
+    }
+
+    // Called silently every time new weather data arrives — syncs predictor sliders automatically
+    function autoFillPredictorFromWeather(w) {
+      if (!w) return;
+      const c = w.current;
+      const d = w.daily;
+      const temp = Math.round(c.temperature_2m);
+      const humidity = Math.round(c.relative_humidity_2m);
+
+      // Best annual rainfall estimate: average daily rain_sum × 365
+      // rain_sum is mm/day from the 3-day daily forecast — average gives a good seasonal estimate
+      let annualRain = 80; // fallback default
+      if (d?.rain_sum && d.rain_sum.length) {
+        const validRain = d.rain_sum.filter(v => v != null && !isNaN(v));
+        if (validRain.length) {
+          const avgDailyMm = validRain.reduce((a, b) => a + b, 0) / validRain.length;
+          // Weight: if today has rain use it more heavily, else use seasonal climatology estimate
+          // Clamp to valid slider range 20–300 mm/year
+          annualRain = Math.round(Math.min(300, Math.max(20, avgDailyMm * 365)));
+        }
+      } else if (d?.precipitation_sum && d.precipitation_sum.length) {
+        const validP = d.precipitation_sum.filter(v => v != null && !isNaN(v));
+        if (validP.length) {
+          const avgDailyMm = validP.reduce((a, b) => a + b, 0) / validP.length;
+          annualRain = Math.round(Math.min(300, Math.max(20, avgDailyMm * 365)));
+        }
+      }
+
+      setSlider('temperature', temp);
+      setSlider('humidity', humidity);
+      setSlider('rainfall', annualRain);
+
+      // Mark sliders as weather-sourced with a live badge
+      markWeatherField('temperature', temp);
+      markWeatherField('humidity', humidity);
+      markWeatherField('rainfall', annualRain);
+
+      // Show the sync banner on the predictor page
+      const banner = document.getElementById('weatherSyncBanner');
+      const bannerTxt = document.getElementById('weatherSyncText');
+      if (banner) banner.style.display = 'flex';
+      if (bannerTxt) {
+        const city = store.weatherCity ? ' for ' + store.weatherCity : '';
+        bannerTxt.textContent = `🌤 Temperature (${temp}°C), Humidity (${humidity}%), Rainfall auto-filled from live weather${city}`;
+      }
+    }
+
+    // Helper: update slider + number input + display value atomically
+    function setSlider(key, val) {
+      const slEl = document.getElementById('sl-' + key);
+      const inEl = document.getElementById('in-' + key);
+      const svEl = document.getElementById('sv-' + key);
+      if (slEl) slEl.value = val;
+      if (inEl) inEl.value = val;
+      if (svEl) svEl.textContent = val;
+    }
+
+    // Shows a small live badge next to the param value so the user knows it came from weather
+    function markWeatherField(key, val) {
+      const svEl = document.getElementById('sv-' + key);
+      if (!svEl) return;
+      svEl.innerHTML = val + ' <span style="font-size:9px;background:var(--blue-100);color:var(--blue-700);padding:1px 5px;border-radius:8px;font-weight:600;vertical-align:middle;letter-spacing:.2px">LIVE</span>';
+    }
+
+    // Manual button: same logic but shows notification and refreshes from current store data
+    function autoFillFromWeather() {
+      const w = store.weatherData;
+      if (!w) { showNotif('No weather data yet — go to Weather page first.', 'error'); return; }
+      autoFillPredictorFromWeather(w);
+      showNotif('✅ Temperature, Humidity & Rainfall filled from live weather!', 'success');
+    }
+
+    function updateDashboardWeather() {
+      const w = store.weatherData;
+      if (!w) return;
+      const c = w.current;
+      document.getElementById('d-humidity').textContent = c.relative_humidity_2m + '%';
+      document.getElementById('d-temp').textContent = c.temperature_2m + '°C';
+      updateTopbarWeather();
+    }
+
+    // ════════════════════════════════════════════════
+    // SLIDER SYNC
+    // ════════════════════════════════════════════════
+    function syncSlider(key, val) {
+      document.getElementById('in-' + key).value = val;
+      document.getElementById('sv-' + key).textContent = val;
+    }
+    function syncInput(key, val) {
+      document.getElementById('sl-' + key).value = val;
+      document.getElementById('sv-' + key).textContent = val;
+    }
+
+    // ════════════════════════════════════════════════
+    // PRESETS & ML MODEL
+    // ════════════════════════════════════════════════
+    const PRESETS = {
+      rice: { N: 80, P: 45, K: 40, temperature: 23, humidity: 82, ph: 6.5, rainfall: 200 },
+      wheat: { N: 60, P: 40, K: 35, temperature: 20, humidity: 65, ph: 6.8, rainfall: 80 },
+      maize: { N: 75, P: 48, K: 38, temperature: 22, humidity: 65, ph: 6.5, rainfall: 90 },
+      millet: { N: 20, P: 25, K: 30, temperature: 27, humidity: 55, ph: 6.2, rainfall: 40 },
+      banana: { N: 100, P: 82, K: 50, temperature: 27, humidity: 80, ph: 5.8, rainfall: 105 },
+      mango: { N: 20, P: 27, K: 30, temperature: 31, humidity: 50, ph: 6.2, rainfall: 90 },
+      cotton: { N: 118, P: 46, K: 20, temperature: 26, humidity: 79, ph: 6.8, rainfall: 80 },
+      coffee: { N: 101, P: 28, K: 29, temperature: 25, humidity: 58, ph: 6.2, rainfall: 158 }
+    };
+
+    const CROP_PROFILES = {
+      rice: { N: 80, P: 45, K: 40, temperature: 23, humidity: 82, ph: 6.5, rainfall: 200, profit: 'High' },
+      wheat: { N: 60, P: 40, K: 35, temperature: 20, humidity: 65, ph: 6.8, rainfall: 80, profit: 'Medium' },
+      maize: { N: 75, P: 48, K: 38, temperature: 22, humidity: 65, ph: 6.5, rainfall: 90, profit: 'Medium' },
+      millet: { N: 20, P: 25, K: 30, temperature: 27, humidity: 55, ph: 6.2, rainfall: 40, profit: 'Medium' },
+      chickpea: { N: 40, P: 67, K: 79, temperature: 18, humidity: 16, ph: 7.2, rainfall: 80, profit: 'Medium' },
+      lentil: { N: 18, P: 68, K: 19, temperature: 24, humidity: 65, ph: 6.9, rainfall: 45, profit: 'Medium' },
+      pomegranate: { N: 18, P: 18, K: 40, temperature: 22, humidity: 90, ph: 6.5, rainfall: 110, profit: 'High' },
+      banana: { N: 100, P: 82, K: 50, temperature: 27, humidity: 80, ph: 5.8, rainfall: 105, profit: 'High' },
+      mango: { N: 20, P: 27, K: 30, temperature: 31, humidity: 50, ph: 6.2, rainfall: 90, profit: 'High' },
+      grapes: { N: 23, P: 132, K: 200, temperature: 23, humidity: 81, ph: 6.0, rainfall: 65, profit: 'High' },
+      watermelon: { N: 99, P: 17, K: 50, temperature: 25, humidity: 85, ph: 6.5, rainfall: 50, profit: 'Medium' },
+      cotton: { N: 118, P: 46, K: 20, temperature: 26, humidity: 79, ph: 6.8, rainfall: 80, profit: 'High' },
+      jute: { N: 78, P: 46, K: 40, temperature: 25, humidity: 80, ph: 6.4, rainfall: 175, profit: 'Low' },
+      coffee: { N: 101, P: 28, K: 29, temperature: 25, humidity: 58, ph: 6.2, rainfall: 158, profit: 'High' }
+    };
+
+    const PROFIT_EXPLAIN = {
+      rice: 'Rice thrives with high rainfall and strong market demand.',
+      wheat: 'Wheat offers stable returns as a globally traded staple.',
+      maize: 'Maize is versatile for food, feed, and fuel — reliable returns.',
+      millet: 'Millet excels in dry conditions with minimal input costs.',
+      chickpea: 'Chickpea has strong export potential and growing health-food demand.',
+      lentil: 'Lentil is drought-tolerant with steady medium-tier margins.',
+      pomegranate: 'Pomegranate commands premium domestic and export prices.',
+      banana: 'Banana delivers year-round cash flow with proper irrigation.',
+      mango: 'Mango is a high-value fruit with strong seasonal export prices.',
+      grapes: 'Grapes yield high revenue through fresh markets and processing.',
+      watermelon: 'Watermelon has good summer demand and low input costs.',
+      cotton: 'Cotton remains a major cash crop with strong textile demand.',
+      jute: 'Jute faces declining demand — modest margins expected.',
+      coffee: 'Coffee commands premium global prices for quality produce.'
+    };
+
+    function loadPreset(crop) {
+      const p = PRESETS[crop]; if (!p) return;
+      ['N', 'P', 'K', 'temperature', 'humidity', 'ph', 'rainfall'].forEach(k => {
+        document.getElementById('sl-' + k).value = p[k];
+        document.getElementById('in-' + k).value = p[k];
+        document.getElementById('sv-' + k).textContent = p[k];
+      });
+      showNotif('Loaded ' + cap(crop) + ' preset', 'success');
+    }
+
+    function buildPresets() {
+      const grid = document.getElementById('presetGrid');
+      Object.keys(PRESETS).forEach(crop => {
+        const btn = document.createElement('button');
+        btn.className = 'topbar-btn';
+        btn.style.cssText = 'font-size:12px;padding:6px 8px';
+        btn.textContent = cap(crop);
+        btn.onclick = () => loadPreset(crop);
+        grid.appendChild(btn);
+      });
+    }
+
+    function euclidDist(a, inputs) {
+      const keys = ['N', 'P', 'K', 'temperature', 'humidity', 'ph', 'rainfall'];
+      const norm = { N: 140, P: 145, K: 205, temperature: 35, humidity: 86, ph: 5.5, rainfall: 280 };
+      let d = 0;
+      keys.forEach(k => { d += Math.pow((a[k] - inputs[k]) / (norm[k] || 1), 2); });
+      return Math.sqrt(d);
+    }
+
+    function predictLocal(inputs) {
+      const scores = {};
+      Object.entries(CROP_PROFILES).forEach(([crop, profile]) => {
+        scores[crop] = 1 / (1 + euclidDist(profile, inputs));
+      });
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      const total = sorted.reduce((s, [, v]) => s + v, 0);
+      const top3 = sorted.slice(0, 3).map(([c, v]) => ({ crop: c, prob: +(v / total * 100).toFixed(1) }));
+      const winner = top3[0];
+      return { crop: winner.crop, profit: CROP_PROFILES[winner.crop].profit, confidence: winner.prob, top3, explanation: PROFIT_EXPLAIN[winner.crop] };
+    }
+
+    function getInputs() {
+      const keys = ['N', 'P', 'K', 'temperature', 'humidity', 'ph', 'rainfall'];
+      const r = {};
+      keys.forEach(k => r[k] = parseFloat(document.getElementById('in-' + k).value) || 0);
+      return r;
+    }
+
+    // ════════════════════════════════════════════════
+    // PREDICTION
+    // ════════════════════════════════════════════════
+    let lastPrediction = null;
+
+    async function runPrediction() {
+      const inputs = getInputs();
+      const field = document.getElementById('fieldName').value || 'Unnamed Field';
+      showLoading('Running AI crop analysis...');
+      await sleep(700);
+      const result = predictLocal(inputs);
+      const u = store.currentUser;
+      lastPrediction = { ...result, inputs, field, user: u.firstName + ' ' + u.lastName, userId: u.id, date: new Date().toISOString() };
+      hideLoading();
+      renderResult(result, inputs, field);
+      if (document.getElementById('s-autosave').checked) savePrediction(true);
+      if (document.getElementById('s-aiinsight').checked) generateAIInsight();
+    }
+
+    function renderResult(result, inputs, field) {
+      document.getElementById('emptyResult').style.display = 'none';
+      document.getElementById('resultContent').style.display = 'block';
+      document.getElementById('r-crop').textContent = cap(result.crop);
+      const profitClasses = { High: 'badge-green', Medium: 'badge-amber', Low: 'badge-red' };
+      document.getElementById('r-profit').textContent = result.profit;
+      document.getElementById('r-profit').className = 'badge ' + (profitClasses[result.profit] || 'badge-amber');
+      document.getElementById('r-conf').textContent = result.confidence.toFixed(1) + '%';
+      document.getElementById('r-field').textContent = field || '—';
+      const bars = document.getElementById('probBars');
+      bars.innerHTML = '';
+      result.top3.forEach(({ crop, prob }) => {
+        bars.innerHTML += `<div class="prob-bar"><div class="prob-name">${cap(crop)}</div><div class="prob-track"><div class="prob-fill" style="width:${prob}%"></div></div><div class="prob-pct">${prob}%</div></div>`;
+      });
+    }
+
+    function savePrediction(silent = false) {
+      if (!lastPrediction) { showNotif('No prediction to save'); return; }
+      const exists = store.predictions.find(p => p.date === lastPrediction.date);
+      if (!exists) store.predictions.unshift({ ...lastPrediction });
+      saveStore();
+      updateCounts();
+      if (!silent) showNotif('Prediction saved!', 'success');
+    }
+
+    async function generateAIInsight() {
+      if (!lastPrediction) return;
+      const box = document.getElementById('aiInsightBox');
+      box.innerHTML = `<div class="ai-bubble"><div class="ai-icon">🌿</div><div class="ai-content"><div class="ai-label">AgriSense AI</div><div class="ai-text" style="color:var(--gray-400)">Generating agronomic insight...</div></div></div>`;
+      const p = lastPrediction;
+      const weatherCtx = store.weatherData ? `Current weather: ${store.weatherData.current.temperature_2m}°C, humidity ${store.weatherData.current.relative_humidity_2m}%, precipitation ${store.weatherData.current.precipitation}mm. Location: ${store.weatherCity}.` : '';
+      const prompt = `You are an expert agronomist. Soil test: N=${p.inputs.N}kg/ha, P=${p.inputs.P}kg/ha, K=${p.inputs.K}kg/ha, Temp=${p.inputs.temperature}°C, Humidity=${p.inputs.humidity}%, pH=${p.inputs.ph}, Rainfall=${p.inputs.rainfall}mm/yr. ${weatherCtx} AI recommends: ${p.crop} (Profit: ${p.profit}). Give a concise 2-3 sentence agronomic explanation of why this crop suits these conditions, any risk factors, and one actionable tip.`;
+      try {
+        const resp = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] }) });
+        const data = await resp.json();
+        const text = data.content?.[0]?.text || PROFIT_EXPLAIN[p.crop] || 'Based on your soil parameters, this crop is optimal.';
+        box.innerHTML = `<div class="ai-bubble"><div class="ai-icon">🌿</div><div class="ai-content"><div class="ai-label">AgriSense AI Insight</div><div class="ai-text">${text}</div></div></div>`;
+      } catch (e) {
+        box.innerHTML = `<div class="ai-bubble"><div class="ai-icon">🌿</div><div class="ai-content"><div class="ai-label">AgriSense AI</div><div class="ai-text">${PROFIT_EXPLAIN[p.crop] || 'This crop is well-suited to your conditions.'}</div></div></div>`;
+      }
+    }
+
+    async function generateReport() {
+      const out = document.getElementById('reportOutput');
+      out.style.fontStyle = 'normal'; out.style.color = 'var(--gray-700)';
+      out.innerHTML = '<span style="color:var(--gray-400)">Generating AI report summary...</span>';
+      const preds = store.predictions;
+      if (!preds.length) { out.innerHTML = '<span style="color:var(--gray-400);font-style:italic">No prediction data yet. Run some predictions first.</span>'; return; }
+      const cropCounts = {}; preds.forEach(p => { cropCounts[p.crop] = (cropCounts[p.crop] || 0) + 1; });
+      const topCrop = Object.entries(cropCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'N/A';
+      const highP = preds.filter(p => p.profit === 'High').length;
+      const prompt = `Senior agricultural data analyst: Write a concise executive summary (3-4 paragraphs) for AgriSense Pro:\n- Total predictions: ${preds.length}\n- Total users: ${store.users.length}\n- Most recommended crop: ${topCrop}\n- High-profit recs: ${highP}/${preds.length}\n- Crop breakdown: ${JSON.stringify(cropCounts)}\n- Avg N=${avg(preds, 'inputs.N').toFixed(1)}, P=${avg(preds, 'inputs.P').toFixed(1)}, K=${avg(preds, 'inputs.K').toFixed(1)}, pH=${avg(preds, 'inputs.ph').toFixed(2)}, Rainfall=${avg(preds, 'inputs.rainfall').toFixed(0)}mm\nInclude key findings, agronomic observations, crop diversity, and 2 actionable recommendations.`;
+      try {
+        const resp = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] }) });
+        const data = await resp.json();
+        const text = data.content?.[0]?.text || 'Report generation failed.';
+        out.innerHTML = text.replace(/\n\n/g, '</p><p style="margin-top:12px">').replace(/^/, '<p>').replace(/$/, '</p>');
+        // Save report
+        store.reports.unshift({ id: 'r-' + Date.now(), date: new Date().toISOString(), content: text, predCount: preds.length });
+        saveStore();
+        renderSavedReports();
+      } catch (e) {
+        out.innerHTML = '<span style="color:var(--red-500)">Could not connect to AI. Please try again.</span>';
+      }
+    }
+
+    // ════════════════════════════════════════════════
+    // DASHBOARD
+    // ════════════════════════════════════════════════
+    function refreshDashboard() {
+      const u = store.currentUser;
+      const myPreds = store.predictions.filter(p => p.userId === u.id);
+      document.getElementById('d-mypreds').textContent = myPreds.length;
+      document.getElementById('d-users').textContent = store.users.length;
+      // Recent predictions (mine)
+      const tbody = document.getElementById('recentPredictions');
+      if (!myPreds.length) { tbody.innerHTML = '<tr><td colspan="3" class="empty">No predictions yet</td></tr>'; return; }
+      tbody.innerHTML = myPreds.slice(0, 5).map(p => `
+    <tr>
+      <td><strong>${cap(p.crop)}</strong></td>
+      <td><span class="badge ${p.profit === 'High' ? 'badge-green' : p.profit === 'Medium' ? 'badge-amber' : 'badge-red'}">${p.profit}</span></td>
+      <td>${fmtDate(p.date)}</td>
+    </tr>`).join('');
+      if (store.weatherData) renderWeatherAll();
+    }
+
+    // ════════════════════════════════════════════════
+    // HISTORY (My Predictions)
+    // ════════════════════════════════════════════════
+    function renderHistory() {
+      const u = store.currentUser;
+      const q = document.getElementById('histSearch')?.value?.toLowerCase() || '';
+      let preds = store.predictions.filter(p => p.userId === u.id);
+      if (q) preds = preds.filter(p => (p.crop + p.field).toLowerCase().includes(q));
+      document.getElementById('histCount').textContent = preds.length;
+      const tbody = document.getElementById('histTableBody');
+      if (!preds.length) { tbody.innerHTML = '<tr><td colspan="9" class="empty">No predictions found</td></tr>'; return; }
+      tbody.innerHTML = preds.map(p => `
+    <tr>
+      <td>${fmtDate(p.date)}</td>
+      <td><strong>${cap(p.crop)}</strong></td>
+      <td>${p.field || '—'}</td>
+      <td>${p.inputs?.N ?? '—'}</td>
+      <td>${p.inputs?.P ?? '—'}</td>
+      <td>${p.inputs?.K ?? '—'}</td>
+      <td>${p.inputs?.ph ?? '—'}</td>
+      <td><span class="badge ${p.profit === 'High' ? 'badge-green' : p.profit === 'Medium' ? 'badge-amber' : 'badge-red'}">${p.profit}</span></td>
+      <td>${p.confidence?.toFixed(1) || '—'}%</td>
+    </tr>`).join('');
+    }
+
+    function clearMyHistory() {
+      if (!confirm('Clear all your predictions?')) return;
+      const u = store.currentUser;
+      store.predictions = store.predictions.filter(p => p.userId !== u.id);
+      saveStore(); updateCounts(); renderHistory();
+    }
+
+    function exportMyCSV() {
+      const u = store.currentUser;
+      const preds = store.predictions.filter(p => p.userId === u.id);
+      downloadCSV(preds, 'my-predictions.csv');
+    }
+
+    // ════════════════════════════════════════════════
+    // PROFILE
+    // ════════════════════════════════════════════════
+    function refreshProfile() {
+      const u = store.currentUser;
+      document.getElementById('profileName').textContent = u.firstName + ' ' + u.lastName;
+      document.getElementById('profileEmail').textContent = u.email;
+      document.getElementById('profilePhoto').textContent = (u.firstName[0] || 'U').toUpperCase();
+      document.getElementById('p-firstName').value = u.firstName;
+      document.getElementById('p-lastName').value = u.lastName;
+      document.getElementById('p-email').value = u.email;
+      document.getElementById('p-phone').value = u.phone || '';
+      document.getElementById('p-location').value = u.location || '';
+    }
+
+    async function saveProfile() {
+      const u = store.currentUser;
+      const firstName = document.getElementById('p-firstName').value.trim() || u.firstName;
+      const lastName  = document.getElementById('p-lastName').value.trim()  || u.lastName;
+      const phone     = document.getElementById('p-phone').value.trim();
+      const newLocation = document.getElementById('p-location').value.trim();
+
+      const btn = document.querySelector('#profileSection .auth-btn, #profileSection button');
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+
+      try {
+        const resp = await apiRequest('/api/profile', {
+          method: 'PUT',
+          body: { firstName, lastName, phone, location: newLocation }
+        });
+        const data = await resp.json();
+        if (!resp.ok) { showNotif(data.error || 'Failed to save profile.', 'error'); if (btn) { btn.disabled = false; btn.textContent = 'Save Changes'; } return; }
+
+        // Update in-memory user with server-confirmed data
+        Object.assign(u, data);
+        const idx = store.users.findIndex(x => x.id === u.id);
+        if (idx >= 0) store.users[idx] = { ...store.users[idx], ...data };
+
+        // Update sidebar
+        document.getElementById('sidebarName').textContent = u.firstName + ' ' + u.lastName;
+        document.getElementById('sidebarAvatar').textContent = (u.firstName[0] || 'U').toUpperCase();
+        refreshProfile();
+        showNotif('Profile saved!', 'success');
+        if (btn) { btn.disabled = false; btn.textContent = 'Save Changes'; }
+
+        // Re-fetch weather using the updated profile location
+        if (newLocation) {
+          const city = newLocation.split(',')[0].trim();
+          showNotif('Updating weather for ' + newLocation + '…', 'success');
+          await fetchWeatherByCity(city, true, newLocation);
+        }
+      } catch (e) {
+        showNotif('Network error — profile not saved.', 'error');
+        if (btn) { btn.disabled = false; btn.textContent = 'Save Changes'; }
+      }
+    }
+
+    // ════════════════════════════════════════════════
+    // ADMIN: USER MANAGEMENT
+    // ════════════════════════════════════════════════
+    function renderAdminUsers() {
+      const q = document.getElementById('adminUserSearch')?.value?.toLowerCase() || '';
+      let users = store.users;
+      if (q) users = users.filter(u => (u.firstName + ' ' + u.lastName + u.email + u.location).toLowerCase().includes(q));
+      document.getElementById('userCount').textContent = store.users.length;
+      const tbody = document.getElementById('adminUsersTableBody');
+      if (!users.length) { tbody.innerHTML = '<tr><td colspan="9" class="empty">No users found</td></tr>'; return; }
+      tbody.innerHTML = users.map(u => {
+        const pCount = store.predictions.filter(p => p.userId === u.id).length;
+        return `<tr>
+      <td><strong>${u.firstName} ${u.lastName}</strong></td>
+      <td>${u.email}</td>
+      <td>${u.phone || '—'}</td>
+      <td>${u.location || '—'}</td>
+      <td><span class="badge ${u.role === 'admin' ? 'badge-amber role-admin' : 'badge-blue role-user'}">${u.role}</span></td>
+      <td><span class="badge ${u.status === 'Active' ? 'badge-green' : 'badge-red'}">${u.status}</span></td>
+      <td>${fmtDate(u.joined)}</td>
+      <td>${pCount}</td>
+      <td style="white-space:nowrap;display:flex;gap:6px">
+        <button class="topbar-btn" style="font-size:11px;padding:4px 8px" onclick="openEditUser('${u.id}')">Edit</button>
+        ${u.id !== 'admin-001' ? `<button class="btn-danger" style="font-size:11px;padding:4px 8px" onclick="deleteUser('${u.id}')">Delete</button>` : ''}
+      </td>
+    </tr>`;
+      }).join('');
+    }
+
+    function openAddUserModal() { document.getElementById('addUserModal').classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    function addUser() {
+      const firstName = document.getElementById('nu-firstName').value.trim();
+      const lastName = document.getElementById('nu-lastName').value.trim();
+      const email = document.getElementById('nu-email').value.trim();
+      const phone = document.getElementById('nu-phone').value.trim();
+      const location = document.getElementById('nu-location').value.trim();
+      const role = document.getElementById('nu-role').value;
+      const password = document.getElementById('nu-password').value;
+      if (!firstName || !email || !password) { showNotif('Fill required fields', 'error'); return; }
+      if (store.users.find(u => u.email === email)) { showNotif('Email already exists', 'error'); return; }
+      store.users.push({ id: 'u-' + Date.now(), firstName, lastName, email, phone, location, role, status: 'Active', password, joined: new Date().toISOString().split('T')[0] });
+      saveStore(); closeModal('addUserModal'); renderAdminUsers(); updateCounts();
+      showNotif('User created!', 'success');
+    }
+
+    function openEditUser(id) {
+      const u = store.users.find(x => x.id === id); if (!u) return;
+      document.getElementById('eu-id').value = u.id;
+      document.getElementById('eu-firstName').value = u.firstName;
+      document.getElementById('eu-lastName').value = u.lastName;
+      document.getElementById('eu-email').value = u.email;
+      document.getElementById('eu-phone').value = u.phone || '';
+      document.getElementById('eu-location').value = u.location || '';
+      document.getElementById('eu-role').value = u.role;
+      document.getElementById('eu-status').value = u.status;
+      document.getElementById('editUserModal').classList.add('show');
+    }
+
+    function saveEditUser() {
+      const id = document.getElementById('eu-id').value;
+      const idx = store.users.findIndex(u => u.id === id); if (idx < 0) return;
+      store.users[idx] = {
+        ...store.users[idx],
+        firstName: document.getElementById('eu-firstName').value.trim(),
+        lastName: document.getElementById('eu-lastName').value.trim(),
+        phone: document.getElementById('eu-phone').value.trim(),
+        location: document.getElementById('eu-location').value.trim(),
+        role: document.getElementById('eu-role').value,
+        status: document.getElementById('eu-status').value,
+      };
+      saveStore(); closeModal('editUserModal'); renderAdminUsers();
+      showNotif('User updated!', 'success');
+    }
+
+    function deleteUser(id) {
+      if (!confirm('Delete this user and all their predictions?')) return;
+      store.users = store.users.filter(u => u.id !== id);
+      store.predictions = store.predictions.filter(p => p.userId !== id);
+      saveStore(); renderAdminUsers(); updateCounts();
+      showNotif('User deleted', 'success');
+    }
+
+    // ════════════════════════════════════════════════
+    // ADMIN: ALL PREDICTIONS
+    // ════════════════════════════════════════════════
+    function renderAdminHistory() {
+      const q = document.getElementById('adminHistSearch')?.value?.toLowerCase() || '';
+      let preds = store.predictions;
+      if (q) preds = preds.filter(p => (p.crop + p.user + p.field).toLowerCase().includes(q));
+      document.getElementById('allPredCount').textContent = store.predictions.length;
+      const tbody = document.getElementById('adminHistTableBody');
+      if (!preds.length) { tbody.innerHTML = '<tr><td colspan="10" class="empty">No predictions yet</td></tr>'; return; }
+      tbody.innerHTML = preds.map(p => `
+    <tr>
+      <td>${fmtDate(p.date)}</td>
+      <td>${p.user || '—'}</td>
+      <td><strong>${cap(p.crop)}</strong></td>
+      <td>${p.field || '—'}</td>
+      <td>${p.inputs?.N ?? '—'}</td>
+      <td>${p.inputs?.P ?? '—'}</td>
+      <td>${p.inputs?.K ?? '—'}</td>
+      <td>${p.inputs?.ph ?? '—'}</td>
+      <td><span class="badge ${p.profit === 'High' ? 'badge-green' : p.profit === 'Medium' ? 'badge-amber' : 'badge-red'}">${p.profit}</span></td>
+      <td><button class="btn-danger" style="font-size:11px;padding:3px 8px" onclick="adminDeletePred('${p.date}')">Delete</button></td>
+    </tr>`).join('');
+    }
+
+    function adminDeletePred(date) {
+      store.predictions = store.predictions.filter(p => p.date !== date);
+      saveStore(); renderAdminHistory(); updateCounts();
+    }
+
+    function clearAllHistory() {
+      if (!confirm('Clear ALL predictions from all users?')) return;
+      store.predictions = [];
+      saveStore(); updateCounts(); renderAdminHistory();
+    }
+
+    // ════════════════════════════════════════════════
+    // ADMIN: REPORTS
+    // ════════════════════════════════════════════════
+    function renderSavedReports() {
+      const el = document.getElementById('savedReportsList');
+      if (!el) return;
+      if (!store.reports.length) { el.innerHTML = '<div class="empty">No saved reports yet.</div>'; return; }
+      el.innerHTML = store.reports.slice(0, 5).map(r => `
+    <div class="report-card">
+      <div class="report-meta"><div class="report-title">Platform Report — ${r.predCount} Predictions</div><div class="report-date">${fmtDate(r.date)}</div></div>
+      <div class="report-preview">${r.content.substring(0, 200)}...</div>
+    </div>`).join('');
+    }
+
+    function exportAllCSV() { downloadCSV(store.predictions, 'all-predictions.csv'); }
+
+    function exportUsersCSV() {
+      const rows = ['Name,Email,Phone,Location,Role,Status,Joined'];
+      store.users.forEach(u => rows.push([u.firstName + ' ' + u.lastName, u.email, u.phone || '', u.location || '', u.role, u.status, u.joined].join(',')));
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'users.csv'; a.click();
+    }
+
+    function downloadCSV(preds, filename) {
+      const rows = ['Date,User,Field,Crop,N,P,K,Temperature,Humidity,pH,Rainfall,Profit,Confidence'];
+      preds.forEach(p => {
+        const inp = p.inputs || {};
+        rows.push([p.date || '', p.user || '', p.field || '', p.crop || '', inp.N || '', inp.P || '', inp.K || '', inp.temperature || '', inp.humidity || '', inp.ph || '', inp.rainfall || '', p.profit || '', p.confidence || ''].join(','));
+      });
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+    }
+
+    // ════════════════════════════════════════════════
+    // ADMIN: SETTINGS
+    // ════════════════════════════════════════════════
+    function refreshAdminStats() {
+      const el = document.getElementById('adminStatsDetail');
+      const preds = store.predictions;
+      const users = store.users;
+      const cropCounts = {};
+      preds.forEach(p => { cropCounts[p.crop] = (cropCounts[p.crop] || 0) + 1; });
+      const topCrop = Object.entries(cropCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'None';
+      el.innerHTML = `
+    <div>Total Users: <strong>${users.length}</strong></div>
+    <div>Total Predictions: <strong>${preds.length}</strong></div>
+    <div>Admin Accounts: <strong>${users.filter(u => u.role === 'admin').length}</strong></div>
+    <div>Active Users: <strong>${users.filter(u => u.status === 'Active').length}</strong></div>
+    <div>Top Recommended Crop: <strong>${cap(topCrop)}</strong></div>
+    <div>High Profit Recommendations: <strong>${preds.filter(p => p.profit === 'High').length}</strong></div>
+    <div>Saved Reports: <strong>${store.reports.length}</strong></div>
+  `;
+    }
+
+    // ════════════════════════════════════════════════
+    // ANALYTICS
+    // ════════════════════════════════════════════════
+    let chartInstances = {};
+
+    function refreshAnalytics() {
+      const u = store.currentUser;
+      const preds = u.role === 'admin' ? store.predictions : store.predictions.filter(p => p.userId === u.id);
+      document.getElementById('a-total').textContent = preds.length;
+      document.getElementById('a-N').textContent = preds.length ? avg(preds, 'inputs.N').toFixed(0) : '—';
+      document.getElementById('a-rain').textContent = preds.length ? avg(preds, 'inputs.rainfall').toFixed(0) + 'mm' : '—';
+      if (!preds.length) return;
+
+      const cropCounts = {}; preds.forEach(p => { cropCounts[p.crop] = (cropCounts[p.crop] || 0) + 1; });
+      const profitCounts = { High: 0, Medium: 0, Low: 0 }; preds.forEach(p => profitCounts[p.profit || 'Medium']++);
+
+      const palette = ['#16a34a', '#22c55e', '#4ade80', '#86efac', '#bbf7d0', '#f59e0b', '#fbbf24', '#a855f7', '#3b82f6', '#ef4444', '#ec4899', '#06b6d4', '#8b5cf6', '#f97316'];
+
+      buildChart('cropPieChart', 'doughnut', {
+        labels: Object.keys(cropCounts).map(cap),
+        datasets: [{ data: Object.values(cropCounts), backgroundColor: palette }]
+      }, { plugins: { legend: { position: 'right' } } });
+
+      buildChart('profitChart', 'bar', {
+        labels: ['High', 'Medium', 'Low'],
+        datasets: [{ data: [profitCounts.High, profitCounts.Medium, profitCounts.Low], backgroundColor: ['#16a34a', '#f59e0b', '#ef4444'] }]
+      }, { plugins: { legend: { display: false } } });
+
+      const avgNPK = { N: avg(preds, 'inputs.N'), P: avg(preds, 'inputs.P'), K: avg(preds, 'inputs.K') };
+      buildChart('soilBarChart', 'bar', {
+        labels: ['Nitrogen (N)', 'Phosphorus (P)', 'Potassium (K)'],
+        datasets: [{ label: 'Avg kg/ha', data: [avgNPK.N, avgNPK.P, avgNPK.K], backgroundColor: ['#22c55e', '#3b82f6', '#f59e0b'] }]
+      }, {});
+
+      const cropConf = {}; const cropCount2 = {};
+      preds.forEach(p => { cropConf[p.crop] = (cropConf[p.crop] || 0) + (p.confidence || 0); cropCount2[p.crop] = (cropCount2[p.crop] || 0) + 1; });
+      const avgConf = Object.entries(cropConf).map(([c, s]) => ({ crop: c, avg: (s / cropCount2[c]).toFixed(1) })).sort((a, b) => b.avg - a.avg).slice(0, 8);
+      buildChart('cropConfChart', 'bar', {
+        labels: avgConf.map(x => cap(x.crop)),
+        datasets: [{ label: 'Avg Confidence %', data: avgConf.map(x => x.avg), backgroundColor: '#16a34a' }]
+      }, {});
+    }
+
+    function buildChart(id, type, data, options) {
+      const el = document.getElementById(id); if (!el) return;
+      if (chartInstances[id]) { chartInstances[id].destroy(); }
+      chartInstances[id] = new Chart(el, { type, data, options: { responsive: true, maintainAspectRatio: false, ...options } });
+    }
+
+    function switchTab(group, pane, btn) {
+      document.querySelectorAll(`#page-${group} .tab-pane`).forEach(p => p.classList.remove('active'));
+      document.querySelectorAll(`#page-${group} .tab-btn`).forEach(b => b.classList.remove('active'));
+      document.getElementById(`atab-${pane}`)?.classList.add('active');
+      btn.classList.add('active');
+      if (group === 'analytics') refreshAnalytics();
+    }
+
+    // ════════════════════════════════════════════════
+    // UTILS
+    // ════════════════════════════════════════════════
+    function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+    function fmtDate(iso) { if (!iso) return '—'; const d = new Date(iso); return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); }
+    function showLoading(msg) { document.getElementById('loadingText').textContent = msg || 'Loading...'; document.getElementById('loadingOverlay').classList.add('show'); }
+    function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
+    function showNotif(msg, type = '') {
+      const el = document.getElementById('notif');
+      el.textContent = msg; el.className = 'show' + (type ? ' ' + type : '');
+      setTimeout(() => el.className = '', 2800);
+    }
+    function updateCounts() {
+      document.getElementById('histCount').textContent = store.predictions.filter(p => p.userId === store.currentUser?.id).length;
+      document.getElementById('userCount').textContent = store.users.length;
+      document.getElementById('allPredCount').textContent = store.predictions.length;
+    }
+    function avg(arr, path) {
+      if (!arr.length) return 0;
+      const keys = path.split('.');
+      const sum = arr.reduce((s, o) => { let v = o; keys.forEach(k => v = v?.[k]); return s + (parseFloat(v) || 0); }, 0);
+      return sum / arr.length;
+    }
+
+    // ════════════════════════════════════════════════
+    // INIT
+    // ════════════════════════════════════════════════
+    initStore();
+    buildPresets();
+
+    // Check server for setup status (source of truth)
+    (async () => {
+      try {
+        const resp = await fetch('/api/auth/check-setup');
+        const data = await resp.json();
+        if (!data.setupDone) {
+          showAdminSetup();
+        } else if (!tryAutoLogin()) {
+          document.getElementById('authScreen').classList.remove('hidden');
+        }
+      } catch (e) {
+        // Server unreachable — show login anyway
+        document.getElementById('authScreen').classList.remove('hidden');
+      }
+    })();
+
+    // ════════════════════════════════════════════════
+    // AI TEXT FORMATTER HELPER
+    // ════════════════════════════════════════════════
+    function formatAI(text) {
+      if (!text) return '<em>No response.</em>';
+      // Bold: **text**
+      var out = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      // Split on double newlines into paragraphs
+      var parts = out.split('\n\n');
+      return '<p>' + parts.join('</p><p style="margin-top:10px">') + '</p>';
+    }
+
+    // ════════════════════════════════════════════════
+    // SOIL ANALYSIS
+    // ════════════════════════════════════════════════
+    function initSoilPage() { /* no-op, inputs retain values */ }
+
+    async function runSoilAnalysis() {
+      const N = parseFloat(document.getElementById('sa-N').value) || 80;
+      const P = parseFloat(document.getElementById('sa-P').value) || 45;
+      const K = parseFloat(document.getElementById('sa-K').value) || 40;
+      const ph = parseFloat(document.getElementById('sa-ph').value) || 6.5;
+      const om = parseFloat(document.getElementById('sa-om').value) || 2.5;
+      const type = document.getElementById('sa-type').value;
+      const loc = document.getElementById('sa-location').value || 'India';
+
+      const box = document.getElementById('soilResultBox');
+      box.innerHTML = '<div style="text-align:center;color:var(--gray-400)"><div style="font-size:24px;margin-bottom:8px">🔬</div>Analyzing soil data with AI...</div>';
+
+      // Show gauges
+      document.getElementById('soilGaugeBox').style.display = 'block';
+      document.getElementById('soilGaugePlaceholder').style.display = 'none';
+      const nPct = Math.min(100, Math.round(N / 140 * 100));
+      const pPct = Math.min(100, Math.round(P / 145 * 100));
+      const kPct = Math.min(100, Math.round(K / 205 * 100));
+      document.getElementById('gauge-N').textContent = N + ' kg/ha';
+      document.getElementById('gauge-P').textContent = P + ' kg/ha';
+      document.getElementById('gauge-K').textContent = K + ' kg/ha';
+      document.getElementById('gauge-N-fill').style.width = nPct + '%';
+      document.getElementById('gauge-P-fill').style.width = pPct + '%';
+      document.getElementById('gauge-K-fill').style.width = kPct + '%';
+      const nColor = N < 40 ? 'var(--red-500)' : N > 120 ? 'var(--amber-500)' : 'var(--green-500)';
+      const pColor = P < 20 ? 'var(--red-500)' : P > 100 ? 'var(--amber-500)' : 'var(--blue-500)';
+      const kColor = K < 20 ? 'var(--red-500)' : K > 100 ? 'var(--amber-500)' : 'var(--amber-500)';
+      document.getElementById('gauge-N-fill').style.background = nColor;
+      document.getElementById('gauge-P-fill').style.background = pColor;
+      document.getElementById('gauge-K-fill').style.background = kColor;
+
+      const prompt = `You are an expert soil scientist and agronomist in India. Analyze this soil test and provide actionable recommendations.
+
+Soil Test Results:
+- Nitrogen (N): ${N} kg/ha
+- Phosphorus (P): ${P} kg/ha
+- Potassium (K): ${K} kg/ha
+- Soil pH: ${ph}
+- Organic Matter: ${om}%
+- Soil Type: ${type}
+- Location: ${loc}
+
+Please provide a structured analysis with:
+1. **Soil Health Summary** (2-3 sentences on overall soil condition)
+2. **Nutrient Status** (briefly: deficient/adequate/excess for N, P, K)
+3. **Fertilizer Recommendations** (specific doses in kg/ha for any deficiencies)
+4. **pH Correction** (if needed, how to amend — lime for acidic, sulfur for alkaline)
+5. **Suitable Crops** (top 3 crops best suited to this soil)
+6. **One Key Action** (most important step farmer should take now)
+
+Keep it concise and practical for an Indian farmer.`;
+
+      try {
+        const resp = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+        });
+        const data = await resp.json();
+        const text = data.content?.[0]?.text || 'Analysis unavailable.';
+        box.innerHTML = '<div style="font-size:13px;line-height:1.7;color:var(--gray-700)">' +
+          formatAI(text) +
+          '</div>';
+      } catch(e) {
+        box.innerHTML = '<div style="color:var(--red-500);font-size:13px">AI analysis failed. Check your connection and try again.</div>';
+      }
+    }
+
+    // ════════════════════════════════════════════════
+    // DISEASE DETECTION
+    // ════════════════════════════════════════════════
+    function initDiseasePage() { /* no-op */ }
+
+    async function runDiseaseDetection() {
+      const crop = document.getElementById('dd-crop').value;
+      const symptoms = document.getElementById('dd-symptoms').value.trim();
+      const duration = document.getElementById('dd-duration').value;
+      const spread = document.getElementById('dd-spread').value;
+      const weather = document.getElementById('dd-weather').value;
+
+      if (!symptoms) { showNotif('Please describe the symptoms first', 'error'); return; }
+
+      const box = document.getElementById('diseaseResultBox');
+      box.innerHTML = '<div style="text-align:center;color:var(--gray-400)"><div style="font-size:24px;margin-bottom:8px">🔬</div>Running AI diagnosis...</div>';
+
+      const prompt = `You are a plant pathologist and agricultural expert. Diagnose this crop disease and provide treatment advice.
+
+Crop: ${crop}
+Symptoms: ${symptoms}
+Duration: ${duration}
+Spread: ${spread}
+Weather conditions: ${weather}
+
+Provide a structured diagnosis:
+1. **Most Likely Disease** (name and brief description)
+2. **Confidence Level** (High/Medium/Low with reason)
+3. **Disease Type** (Fungal/Bacterial/Viral/Pest/Nutrient Deficiency)
+4. **Cause & Spread** (how it spreads, risk factors)
+5. **Immediate Treatment** (specific fungicide/pesticide/remedy with dosage if applicable)
+6. **Preventive Measures** (3 steps to prevent recurrence)
+7. **When to Seek Expert Help** (conditions that warrant an agronomist visit)
+
+Be specific, practical, and suitable for Indian farming conditions.`;
+
+      try {
+        const resp = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+        });
+        const data = await resp.json();
+        const text = data.content?.[0]?.text || 'Diagnosis unavailable.';
+        box.innerHTML = '<div style="font-size:13px;line-height:1.7;color:var(--gray-700)">' +
+          formatAI(text) +
+          '</div>';
+      } catch(e) {
+        box.innerHTML = '<div style="color:var(--red-500);font-size:13px">AI diagnosis failed. Check your connection and try again.</div>';
+      }
+    }
+
+    // ════════════════════════════════════════════════
+    // SMART IRRIGATION
+    // ════════════════════════════════════════════════
+    function initIrrigationPage() {
+      // Auto-fill from weather if available
+      if (store.weatherData) {
+        const w = store.weatherData.current;
+        if (w) {
+          document.getElementById('irr-temp').value = Math.round(w.temperature_2m || 28);
+          document.getElementById('irr-rain').value = Math.round((w.precipitation || 0) * 7);
+        }
+      }
+    }
+
+    async function runIrrigationPlan() {
+      const crop = document.getElementById('irr-crop').value;
+      const stage = document.getElementById('irr-stage').value;
+      const soil = document.getElementById('irr-soil').value;
+      const area = parseFloat(document.getElementById('irr-area').value) || 2;
+      const temp = parseFloat(document.getElementById('irr-temp').value) || 28;
+      const rain = parseFloat(document.getElementById('irr-rain').value) || 10;
+      const method = document.getElementById('irr-method').value;
+
+      const box = document.getElementById('irrigationResultBox');
+      box.innerHTML = '<div style="text-align:center;color:var(--gray-400)"><div style="font-size:24px;margin-bottom:8px">💧</div>Generating irrigation schedule...</div>';
+
+      const prompt = `You are an irrigation specialist and agricultural engineer. Create a detailed smart irrigation plan.
+
+Farm Parameters:
+- Crop: ${crop}
+- Growth Stage: ${stage}
+- Soil Type: ${soil}
+- Field Area: ${area} hectares
+- Current Temperature: ${temp}°C
+- Rainfall last 7 days: ${rain} mm
+- Irrigation Method: ${method}
+
+Provide a practical irrigation schedule:
+1. **Water Requirement** (estimated litres/day for this crop+stage+area)
+2. **Irrigation Frequency** (how many times per week and why)
+3. **Best Time to Irrigate** (morning/evening and duration per session)
+4. **Weekly Schedule** (Mon–Sun quick table: Irrigate/Skip with amount in mm)
+5. **Deficit/Surplus Assessment** (is recent rainfall sufficient or deficit?)
+6. **Method Efficiency Tips** (specific tips for ${method} irrigation)
+7. **Water Saving Estimate** (vs traditional flood irrigation, in %)
+
+Make it specific, actionable, and farmer-friendly for Indian conditions.`;
+
+      try {
+        const resp = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+        });
+        const data = await resp.json();
+        const text = data.content?.[0]?.text || 'Schedule generation failed.';
+        box.innerHTML = '<div style="font-size:13px;line-height:1.7;color:var(--gray-700)">' +
+          formatAI(text) +
+          '</div>';
+      } catch(e) {
+        box.innerHTML = '<div style="color:var(--red-500);font-size:13px">AI schedule generation failed. Please try again.</div>';
+      }
+    }
+
+    // ════════════════════════════════════════════════
+    // YIELD PREDICTOR
+    // ════════════════════════════════════════════════
+    function initYieldPage() { /* no-op */ }
+
+    async function runYieldPrediction() {
+      const state = document.getElementById('yp-state').value;
+      const district = document.getElementById('yp-district').value.trim() || state;
+      const crop = document.getElementById('yp-crop').value;
+      const season = document.getElementById('yp-season').value;
+      const rainfall = parseFloat(document.getElementById('yp-rainfall').value) || 800;
+      const temp = parseFloat(document.getElementById('yp-temp').value) || 27;
+      const fert = parseFloat(document.getElementById('yp-fert').value) || 120;
+      const irr = parseFloat(document.getElementById('yp-irr').value) || 60;
+
+      const box = document.getElementById('yieldResultBox');
+      box.innerHTML = '<div style="text-align:center;color:var(--gray-400)"><div style="font-size:24px;margin-bottom:8px">📈</div>Predicting yield with AI...</div>';
+
+      const prompt = `You are an agricultural data scientist specializing in Indian crop yield prediction. Predict crop yield and provide insights.
+
+Input Parameters:
+- State: ${state}
+- District: ${district}
+- Crop: ${crop}
+- Season: ${season}
+- Annual Rainfall: ${rainfall} mm
+- Average Temperature: ${temp}°C
+- Fertilizer Usage: ${fert} kg/ha
+- Irrigation Coverage: ${irr}%
+
+Provide a structured yield prediction:
+1. **Predicted Yield** (give a specific range in tonnes/hectare, e.g. "2.8–3.4 t/ha")
+2. **Yield Category** (Below Average / Average / Above Average / Excellent vs national avg)
+3. **Key Yield Drivers** (top 3 factors positively affecting yield here)
+4. **Limiting Factors** (top 2 factors that are constraining yield)
+5. **Yield Improvement Tips** (2–3 specific, actionable steps to improve yield by 10–20%)
+6. **Market Insight** (brief note on current market demand and expected price range for ${crop} in ${state})
+7. **Risk Assessment** (main risks: drought/flood/pest/price for this season)
+
+Base your estimates on actual data from data.gov.in and FAOSTAT for Indian conditions.`;
+
+      try {
+        const resp = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+        });
+        const data = await resp.json();
+        const text = data.content?.[0]?.text || 'Prediction unavailable.';
+
+        // Extract predicted yield for highlight card
+        const yieldMatch = text.match(/(\d+\.?\d*)\s*[–-]\s*(\d+\.?\d*)\s*t\/ha/i);
+        const yieldDisplay = yieldMatch ? yieldMatch[0] : '—';
+
+        box.innerHTML = `
+          <div>
+            <div style="background:linear-gradient(135deg,var(--green-600),var(--green-700));color:#fff;border-radius:var(--radius);padding:16px;margin-bottom:16px;text-align:center">
+              <div style="font-size:12px;opacity:.85;margin-bottom:4px">PREDICTED YIELD</div>
+              <div style="font-size:28px;font-weight:700">${yieldDisplay || 'See below'}</div>
+              <div style="font-size:12px;opacity:.8;margin-top:4px">${crop} · ${district}, ${state} · ${season}</div>
+            </div>
+            <div style="font-size:13px;line-height:1.7;color:var(--gray-700)">` +
+          formatAI(text) +
+          `</div></div>`;
+      } catch(e) {
+        box.innerHTML = '<div style="color:var(--red-500);font-size:13px">AI prediction failed. Please try again.</div>';
+      }
+    }
+
+  </script>
+</body>
+
+</html>
